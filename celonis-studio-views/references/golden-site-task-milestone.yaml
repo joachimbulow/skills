@@ -1,0 +1,695 @@
+# GOLDEN EXAMPLE - Connect task milestones vs COSMOS site milestones.
+# Task milestones read from el__Site_Onboarding (event type e_custom_SiteTaskMilestone).
+# see references/data-model.md. Regenerate IDs when copying (uuidgen).
+metadata:
+  key: connect-site-task-milestones
+  name: Connect Site Task Milestones
+  showCaseCount: true
+  knowledgeModelKey: dm_perspective_custom_ssuxaispine-km
+  allowAICapabilities: true
+  allowAdvancedFilters: true
+  allowScheduledReports: true
+tabs:
+- id: f8575b9e-6be2-49a1-ad84-f6b891273932
+  grid:
+    mode: full-height
+    elements:
+    - id: 5324a4c4-90d9-44ac-ad17-09116869a925
+      position:
+        width: 16
+        height: 6
+        positionX: 1
+        positionY: 1
+      componentId: text-box-f7e8df01-2a68-4506-bc98-8d44910f864e
+    - id: f7b25c6b-1a9d-4100-b5aa-c37862d7fcca
+      position:
+        width: 8
+        height: 5
+        positionX: 17
+        positionY: 1
+      componentId: filter-dropdown-5c201f52-9e04-4f69-b20c-39f70b0f770f
+    - id: e4729595-c916-4a55-a7a7-c26e107ae2e7
+      position:
+        width: 11
+        height: 5
+        positionX: 25
+        positionY: 1
+      componentId: quick-filters-c947c269-093b-43e4-ac21-25820d79628c
+    - id: c55d5dd0-3b2c-4fe9-885a-9c2044c2a478
+      position:
+        width: 9
+        height: 7
+        positionX: 1
+        positionY: 6
+      componentId: kpi-list-3d69edf7-cfa0-4d94-b970-479aa23e7b97
+    - id: 6ecd7596-e4bb-42fd-bbbe-99569b9076b0
+      position:
+        width: 9
+        height: 7
+        positionX: 10
+        positionY: 6
+      componentId: kpi-list-b4e82ef5-5e67-414d-aec5-0fcaf19fd903
+    - id: ede60e6d-6b92-4fee-99ff-c71061bdb4e6
+      position:
+        width: 9
+        height: 7
+        positionX: 19
+        positionY: 6
+      componentId: kpi-list-e14d49a6-e6f6-42a4-99d9-d86176086638
+    - id: af4a74fc-7c92-4df7-97d3-31b60d4b8005
+      position:
+        width: 9
+        height: 7
+        positionX: 28
+        positionY: 6
+      componentId: kpi-list-6cee7c01-cbab-49c6-af7f-bc38da3767c6
+    - id: c658109d-52b6-40b6-81c2-4780123c3495
+      position:
+        width: 9
+        height: 7
+        positionX: 1
+        positionY: 12
+      componentId: kpi-list-3b1e7016-f387-4ce0-b4db-dfffdd8242c9
+    - id: b41e04dc-1f8f-4829-a236-f3ca78d9466b
+      position:
+        width: 9
+        height: 7
+        positionX: 10
+        positionY: 12
+      componentId: kpi-list-ac9274ad-57e7-466a-9713-e07e5fd3ff96
+    - id: 7ccdb51f-947b-409d-a659-5cbdf0479439
+      position:
+        width: 9
+        height: 7
+        positionX: 19
+        positionY: 12
+      componentId: kpi-list-a037adae-94db-4ca1-b12e-14c2da567482
+    - id: 14977784-5ebb-4605-96b5-9d26a9aedfd9
+      position:
+        width: 9
+        height: 7
+        positionX: 28
+        positionY: 12
+      componentId: kpi-list-146692ad-f28f-4e48-b736-b1993da18e74
+    - id: 868b4e81-729a-4bbc-ba57-67c9084b45e7
+      position:
+        width: 9
+        height: 7
+        positionX: 19
+        positionY: 18
+      componentId: kpi-list-628f51a0-9a6d-44af-b0b9-00a6301697b4
+    - id: 407602db-2d21-4ec2-8c80-4dd65e43f506
+      position:
+        width: 9
+        height: 7
+        positionX: 28
+        positionY: 18
+      componentId: kpi-list-9d9dde31-aa2a-4439-9cfe-2d80eea47807
+    - id: 5bf565ea-db12-4685-8286-0e257f81e3cd
+      position:
+        width: 18
+        height: 26
+        positionX: 1
+        positionY: 25
+      componentId: bar-chart-c3aeb0ad-7e0a-48b7-a286-1d04c23dc78c
+    - id: 7b1804d2-3a9a-4aa2-bf65-e2837d1267fb
+      position:
+        width: 18
+        height: 6
+        positionX: 19
+        positionY: 25
+      componentId: text-box-6d1736dc-2ca6-4888-95ae-6c005ec52eeb
+    - id: c9c31e64-3238-4057-a712-431131701b1a
+      position:
+        width: 36
+        height: 6
+        positionX: 1
+        positionY: 51
+      componentId: text-box-df65f8fb-afdd-491b-b4de-951fb3c1dab9
+    - id: 98daa94f-ba94-4c42-8098-cf48264253f1
+      position:
+        width: 36
+        height: 26
+        positionX: 1
+        positionY: 55
+      componentId: table-20769a52-ddec-49c9-9158-34d81d1795e3
+  name: Tasks vs site milestones
+  asides: []
+  visible: true
+  components:
+  - id: text-box-f7e8df01-2a68-4506-bc98-8d44910f864e
+    type: text-box
+    filters: []
+    settings:
+      content: <h3>Connect tasks vs site milestones</h3><div>Do sites finish their Connect tasks before Green Light and SIV? Medians and P90 in days; positive = task milestone first.</div>
+  - id: filter-dropdown-5c201f52-9e04-4f69-b20c-39f70b0f770f
+    type: filter-dropdown
+    filters: []
+    settings:
+      attribute: fc8318d4-5022-4395-956b-357601c0b11d.00d63f69-15af-48fe-98b9-0e0b5674836c
+      dataSources:
+      - id: fc8318d4-5022-4395-956b-357601c0b11d
+        attributes:
+        - id: 00d63f69-15af-48fe-98b9-0e0b5674836c
+          pql: |
+            "o_custom_Country"."Name"
+          columnType: string
+          aggregation: false
+          description: ''
+          displayName: Country
+  - id: quick-filters-c947c269-093b-43e4-ac21-25820d79628c
+    type: quick-filters
+    filters: []
+    settings:
+      filters:
+      - id: dbfa9ac4-0311-4763-99c7-a60afd65bf4d
+        order: 100
+        filter: 0e30c61a-0e2d-4e29-873c-a03bcfabaf76
+      - id: 15530628-86e9-45fb-a350-3a256fdd928a
+        order: 200
+        filter: 9c3e9b27-d953-472c-b8a4-259ffcb11f74
+      dataSources:
+      - id: 0e30c61a-0e2d-4e29-873c-a03bcfabaf76
+        pql: ''
+        displayName: Has SIV
+        filters:
+        - id: 262c0a4e-1217-44f7-893a-4ca0e12a4e4c
+          pql: FILTER PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit') IS NOT NULL
+          displayName: Custom PQL
+          isReferenced: false
+      - id: 9c3e9b27-d953-472c-b8a4-259ffcb11f74
+        pql: ''
+        displayName: Training done and SIV
+        filters:
+        - id: 36c32bc0-3214-4ad0-b253-73791d70aa33
+          pql: "FILTER DAYS_BETWEEN(\n  PU_MIN(\"o_custom_Site\", \"el__Site_Onboarding\".\"TIMESTAMP\", \"el__Site_Onboarding\".\"MilestoneType\" = 'Task: Last Training completed'),\n  PU_MIN(\"o_custom_Site\", \"el__Site\".\"TIMESTAMP\", \"el__Site\".\"MilestoneType\" = 'Initiation Visit')) IS NOT NULL"
+          displayName: Custom PQL
+          isReferenced: false
+  - id: kpi-list-3d69edf7-cfa0-4d94-b970-479aa23e7b97
+    type: kpi-list
+    filters: []
+    settings:
+      data:
+        kpis:
+        - id: 66ac2d9b-b74c-4d8e-b3fe-63a0238c98d5
+          kpi: fe8a7c4f-1a3d-4801-8f67-7e39b68cce61.c8d57da9-4bda-4147-8884-4b9a9fb59870
+          show: true
+          order: 100
+      options:
+        layout: tile
+        hideTitle: false
+        swapTitle: false
+        itemWidthMode: fitToContent
+        kpiValueFontSize: auto
+      dataSources:
+      - id: fe8a7c4f-1a3d-4801-8f67-7e39b68cce61
+        filters: []
+        attributes:
+        - id: c8d57da9-4bda-4147-8884-4b9a9fb59870
+          pql: |
+            COUNT_TABLE("o_custom_Site")
+          unit: ''
+          format: ',.0f'
+          columnType: int
+          aggregation: true
+          description: ''
+          displayName: Sites
+  - id: kpi-list-b4e82ef5-5e67-414d-aec5-0fcaf19fd903
+    type: kpi-list
+    filters: []
+    settings:
+      data:
+        kpis:
+        - id: 4b11aa03-d0f1-440b-a7de-7a5ab6e35180
+          kpi: 71785125-edfd-4d3d-9c4b-4effd66a1f01.5acff59a-5c07-49b2-b7f6-4f45fed0131c
+          show: true
+          order: 100
+      options:
+        layout: tile
+        hideTitle: false
+        swapTitle: false
+        itemWidthMode: fitToContent
+        kpiValueFontSize: auto
+      dataSources:
+      - id: 71785125-edfd-4d3d-9c4b-4effd66a1f01
+        filters: []
+        attributes:
+        - id: 5acff59a-5c07-49b2-b7f6-4f45fed0131c
+          pql: |
+            SUM(CASE WHEN PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit') IS NOT NULL THEN 1 ELSE 0 END)
+          unit: ''
+          format: ',.0f'
+          columnType: int
+          aggregation: true
+          description: ''
+          displayName: Sites with SIV
+  - id: kpi-list-e14d49a6-e6f6-42a4-99d9-d86176086638
+    type: kpi-list
+    filters: []
+    settings:
+      data:
+        kpis:
+        - id: 3924f803-9117-4786-b7ae-cccfba933b16
+          kpi: 9bc3d31c-f24f-4fc8-817f-4a0a407851ac.cc1987ee-4c35-430c-98bf-61d1fbd28148
+          show: true
+          order: 100
+      options:
+        layout: tile
+        hideTitle: false
+        swapTitle: false
+        itemWidthMode: fitToContent
+        kpiValueFontSize: auto
+      dataSources:
+      - id: 9bc3d31c-f24f-4fc8-817f-4a0a407851ac
+        filters: []
+        attributes:
+        - id: cc1987ee-4c35-430c-98bf-61d1fbd28148
+          pql: |
+            SUM(CASE WHEN PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed') IS NOT NULL THEN 1 ELSE 0 END)
+          unit: ''
+          format: ',.0f'
+          columnType: int
+          aggregation: true
+          description: Sites with at least one completed Training task. Last = latest completion.
+          displayName: Sites with Training completed
+  - id: kpi-list-6cee7c01-cbab-49c6-af7f-bc38da3767c6
+    type: kpi-list
+    filters: []
+    settings:
+      data:
+        kpis:
+        - id: dc8d1161-9ffc-4d5c-b08d-7b679ee0dba0
+          kpi: 398ffd26-f97a-4af6-a9b6-17d9183e42b3.66fbab29-3a53-4b3f-9cba-f934e991b184
+          show: true
+          order: 100
+      options:
+        layout: tile
+        hideTitle: false
+        swapTitle: false
+        itemWidthMode: fitToContent
+        kpiValueFontSize: auto
+      dataSources:
+      - id: 398ffd26-f97a-4af6-a9b6-17d9183e42b3
+        filters: []
+        attributes:
+        - id: 66fbab29-3a53-4b3f-9cba-f934e991b184
+          pql: |
+            SUM(CASE WHEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) IS NOT NULL THEN 1 ELSE 0 END)
+          unit: ''
+          format: ',.0f'
+          columnType: int
+          aggregation: true
+          description: Population behind the medians and shares on this tab.
+          displayName: n (Training and SIV)
+  - id: kpi-list-3b1e7016-f387-4ce0-b4db-dfffdd8242c9
+    type: kpi-list
+    filters: []
+    settings:
+      data:
+        kpis:
+        - id: 753539d4-8ae1-4ad7-b1d8-4171b65147f1
+          kpi: 6a6041f3-4aa3-476d-a10c-d1a06a70e580.370ce365-e08d-4751-9cfb-df70b47f2318
+          show: true
+          order: 100
+      options:
+        layout: tile
+        hideTitle: false
+        swapTitle: false
+        itemWidthMode: fitToContent
+        kpiValueFontSize: auto
+      dataSources:
+      - id: 6a6041f3-4aa3-476d-a10c-d1a06a70e580
+        filters: []
+        attributes:
+        - id: 370ce365-e08d-4751-9cfb-df70b47f2318
+          pql: |
+            AVG(CASE WHEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) > 0 THEN 1.0 WHEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) IS NOT NULL THEN 0.0 ELSE NULL END)
+          unit: ''
+          format: .0%
+          columnType: float
+          aggregation: true
+          description: Share of sites with both, where the last Training task was completed before the SIV day.
+          displayName: Training done before SIV
+  - id: kpi-list-ac9274ad-57e7-466a-9713-e07e5fd3ff96
+    type: kpi-list
+    filters: []
+    settings:
+      data:
+        kpis:
+        - id: 56f305d4-742f-48c9-b7bd-293dd8e9a5a7
+          kpi: 15933dd5-cbbd-49a5-80d2-826f3e7e45dd.2ded2844-af2b-49d8-b60b-704716280c7d
+          show: true
+          order: 100
+      options:
+        layout: tile
+        hideTitle: false
+        swapTitle: false
+        itemWidthMode: fitToContent
+        kpiValueFontSize: auto
+      dataSources:
+      - id: 15933dd5-cbbd-49a5-80d2-826f3e7e45dd
+        filters: []
+        attributes:
+        - id: 2ded2844-af2b-49d8-b60b-704716280c7d
+          pql: |
+            AVG(CASE WHEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) < 0 THEN 1.0 WHEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) IS NOT NULL THEN 0.0 ELSE NULL END)
+          unit: ''
+          format: .0%
+          columnType: float
+          aggregation: true
+          description: Share of sites with both, where Training tasks were still being completed after SIV.
+          displayName: Training still open at SIV
+  - id: kpi-list-a037adae-94db-4ca1-b12e-14c2da567482
+    type: kpi-list
+    filters: []
+    settings:
+      data:
+        kpis:
+        - id: 624cd2ad-57b7-4d2a-b598-d0ab7c8cf5b8
+          kpi: 6340f49d-7b8b-40b1-8f69-87018b611c1e.f51c0e06-7e33-40b3-b362-752cde46ea2d
+          show: true
+          order: 100
+      options:
+        layout: tile
+        hideTitle: false
+        swapTitle: false
+        itemWidthMode: fitToContent
+        kpiValueFontSize: auto
+      dataSources:
+      - id: 6340f49d-7b8b-40b1-8f69-87018b611c1e
+        filters: []
+        attributes:
+        - id: f51c0e06-7e33-40b3-b362-752cde46ea2d
+          pql: |
+            MEDIAN(CASE WHEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) >= 0 THEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) ELSE NULL END)
+          unit: days
+          format: ',.0f'
+          columnType: float
+          aggregation: true
+          description: Days of margin between the last completed Training task and SIV, when on time.
+          displayName: Training done → SIV, median
+  - id: kpi-list-146692ad-f28f-4e48-b736-b1993da18e74
+    type: kpi-list
+    filters: []
+    settings:
+      data:
+        kpis:
+        - id: c03a678b-4dc7-451a-9ea7-8c7a9092a0cf
+          kpi: 4c60418b-c4b2-4ab5-a3dc-3899092e3acd.ebce7353-a198-4205-a0b7-ce7c4c2db075
+          show: true
+          order: 100
+      options:
+        layout: tile
+        hideTitle: false
+        swapTitle: false
+        itemWidthMode: fitToContent
+        kpiValueFontSize: auto
+      dataSources:
+      - id: 4c60418b-c4b2-4ab5-a3dc-3899092e3acd
+        filters: []
+        attributes:
+        - id: ebce7353-a198-4205-a0b7-ce7c4c2db075
+          pql: |
+            MEDIAN(CASE WHEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) < 0 THEN -DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) END)
+          unit: days
+          format: ',.0f'
+          columnType: float
+          aggregation: true
+          description: 'For late sites only: how many days after SIV the last Training task was completed.'
+          displayName: Days Training runs past SIV, median
+  - id: kpi-list-628f51a0-9a6d-44af-b0b9-00a6301697b4
+    type: kpi-list
+    filters: []
+    settings:
+      data:
+        kpis:
+        - id: 1c19e704-af54-4ff1-91ff-3f4fc3667206
+          kpi: 0533d118-1508-4a85-9d7c-e2e369a4a8f8.c856c0e1-8f98-4c54-a662-23c52a8352ad
+          show: true
+          order: 100
+      options:
+        layout: tile
+        hideTitle: false
+        swapTitle: false
+        itemWidthMode: fitToContent
+        kpiValueFontSize: auto
+      dataSources:
+      - id: 0533d118-1508-4a85-9d7c-e2e369a4a8f8
+        filters: []
+        attributes:
+        - id: c856c0e1-8f98-4c54-a662-23c52a8352ad
+          pql: |
+            QUANTILE(CASE WHEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) >= 0 THEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) ELSE NULL END, 0.9)
+          unit: days
+          format: ',.0f'
+          columnType: float
+          aggregation: true
+          description: ''
+          displayName: Training done → SIV, P90
+  - id: kpi-list-9d9dde31-aa2a-4439-9cfe-2d80eea47807
+    type: kpi-list
+    filters: []
+    settings:
+      data:
+        kpis:
+        - id: 00a243ae-fe36-43d4-91ba-846753c4030e
+          kpi: ff67b3e2-fe3b-41da-8a09-c2e379f2412b.5105ae3e-1f64-489b-a5d9-a7cc2e19b850
+          show: true
+          order: 100
+      options:
+        layout: tile
+        hideTitle: false
+        swapTitle: false
+        itemWidthMode: fitToContent
+        kpiValueFontSize: auto
+      dataSources:
+      - id: ff67b3e2-fe3b-41da-8a09-c2e379f2412b
+        filters: []
+        attributes:
+        - id: 5105ae3e-1f64-489b-a5d9-a7cc2e19b850
+          pql: |
+            QUANTILE(CASE WHEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) < 0 THEN -DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) END, 0.9)
+          unit: days
+          format: ',.0f'
+          columnType: float
+          aggregation: true
+          description: ''
+          displayName: Days Training runs past SIV, P90
+  - id: bar-chart-c3aeb0ad-7e0a-48b7-a286-1d04c23dc78c
+    type: bar-chart
+    filters: []
+    settings:
+      visuals:
+      - id: 9822709e-fbb2-4284-bd43-8956c664855b
+        mark:
+          type: bar
+        order: 100
+        encodings:
+          x:
+            stack:
+            - kpi: db26c3f2-27fe-4ef8-8168-496e676061a2
+          y:
+            type: ordinal
+            field:
+            - 0338142b-8308-4261-871d-b7abcfab4701
+      dataSources:
+      - id: 8d8d0f59-8b86-4600-8740-bcb6d6bbbf3a
+        filters:
+        - pql: |
+            FILTER DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) IS NOT NULL
+          isReferenced: false
+        attributes:
+        - id: 0338142b-8308-4261-871d-b7abcfab4701
+          pql: |
+            CASE
+              WHEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) IS NULL THEN NULL
+              WHEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) <= -60 THEN '1 Done 60+ days after SIV'
+              WHEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) <= -15 THEN '2 Done 15-59 days after SIV'
+              WHEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) < 0 THEN '3 Done 1-14 days after SIV'
+              WHEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) = 0 THEN '4 Same day as SIV'
+              WHEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) < 15 THEN '5 Done 1-14 days before SIV'
+              WHEN DAYS_BETWEEN(
+              PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed'),
+              PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) < 60 THEN '6 Done 15-59 days before SIV'
+              ELSE '7 Done 60+ days before SIV'
+            END
+          unit: ''
+          format: ''
+          columnType: string
+          aggregation: false
+          description: Days from last Training completed to SIV, grouped.
+          displayName: Last Training completed vs SIV
+        - id: db26c3f2-27fe-4ef8-8168-496e676061a2
+          pql: |
+            COUNT_TABLE("o_custom_Site")
+          unit: ''
+          format: ',.0f'
+          columnType: int
+          aggregation: true
+          description: ''
+          displayName: Sites
+      interactions:
+        scrolling: true
+  - id: text-box-6d1736dc-2ca6-4888-95ae-6c005ec52eeb
+    type: text-box
+    filters: []
+    settings:
+      content: '<h3>Bucket reading</h3><div>1-3: Training still open after SIV. 4: same day (often entered afterwards). 5-7: done ahead of SIV.</div>'
+  - id: text-box-df65f8fb-afdd-491b-b4de-951fb3c1dab9
+    type: text-box
+    filters: []
+    settings:
+      content: <h3>Impact matrix</h3><div>Every task milestone against Green Light and SIV. Negative median = the task milestone typically lands after the site milestone.</div>
+  - id: table-20769a52-ddec-49c9-9158-34d81d1795e3
+    type: table
+    filters: []
+    settings:
+      data:
+        sortBy: []
+        columns:
+        - id: 36c0a857-0ea2-4138-9036-1f613ea96142
+          field: 6ce2aaaf-69a2-4bf2-b031-dd93eb056f8c
+          order: 100
+        - id: a9fe01d9-08cc-49fc-b479-bdfc48b79b43
+          field: 89b2b37f-4320-4fec-b4d4-83976d29dc57
+          order: 200
+        - id: f6db1dcf-6103-4f25-8f7c-b492007f0639
+          field: ce22bfb9-6d1e-4ffe-b762-0487f8c09a1e
+          order: 300
+        - id: 38b5c988-4a8b-4ad6-8409-5f6862d723dc
+          field: 903c2114-e650-4e7a-8ba2-5b45a12c3593
+          order: 400
+        - id: 8c199e25-7c38-4cb7-afce-955cf4a60ae7
+          field: ab2021b2-dadc-45bb-8fd7-873051c37343
+          order: 500
+        - id: 284fe3cc-c835-4cf9-8f8c-8a861344c955
+          field: 58f25505-4ef8-43b6-942f-1397e56d0bbf
+          order: 600
+        - id: 8ce45c51-08a5-406a-95d9-77859caf5a22
+          field: d52a936e-e137-4e59-b733-102f6d3f21ce
+          order: 700
+        - id: 6b9bced1-b84e-4290-9c9a-38339ec8933d
+          field: 094c7f13-3d6c-418b-998b-70f106dfece9
+          order: 800
+      options:
+        allowDataExport: true
+      dataSources:
+      - id: 3ed42e3b-dbfd-412b-9281-dd9ecc3624e3
+        displayName: Task milestone impact
+        filters:
+        - pql: |
+            FILTER "el__Site_Onboarding"."MilestoneType" LIKE 'Task: Last % completed'
+          isReferenced: false
+        attributes:
+        - id: 6ce2aaaf-69a2-4bf2-b031-dd93eb056f8c
+          pql: |
+            "el__Site_Onboarding"."MilestoneType"
+          unit: ''
+          format: ''
+          columnType: string
+          aggregation: false
+          description: ''
+          displayName: Task milestone
+        - id: 89b2b37f-4320-4fec-b4d4-83976d29dc57
+          pql: |
+            COUNT("el__Site_Onboarding"."MilestoneType")
+          unit: ''
+          format: ',.0f'
+          columnType: int
+          aggregation: true
+          description: ''
+          displayName: Sites
+        - id: ce22bfb9-6d1e-4ffe-b762-0487f8c09a1e
+          pql: |
+            MEDIAN(DAYS_BETWEEN("el__Site_Onboarding"."TIMESTAMP", PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Green Light')))
+          unit: ' days'
+          format: ',.0f'
+          columnType: float
+          aggregation: true
+          description: ''
+          displayName: Days to Green Light (median)
+        - id: 903c2114-e650-4e7a-8ba2-5b45a12c3593
+          pql: |
+            QUANTILE(DAYS_BETWEEN("el__Site_Onboarding"."TIMESTAMP", PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Green Light')), 0.1)
+          unit: ' days'
+          format: ',.0f'
+          columnType: float
+          aggregation: true
+          description: 10% of sites have less margin than this; negative = after the site milestone.
+          displayName: Days to Green Light (P10, latest sites)
+        - id: ab2021b2-dadc-45bb-8fd7-873051c37343
+          pql: |
+            AVG(CASE WHEN DAYS_BETWEEN("el__Site_Onboarding"."TIMESTAMP", PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Green Light')) >= 0 THEN 1.0 WHEN DAYS_BETWEEN("el__Site_Onboarding"."TIMESTAMP", PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Green Light')) IS NOT NULL THEN 0.0 ELSE NULL END)
+          unit: ''
+          format: .0%
+          columnType: float
+          aggregation: true
+          description: ''
+          displayName: Before Green Light
+        - id: 58f25505-4ef8-43b6-942f-1397e56d0bbf
+          pql: |
+            MEDIAN(DAYS_BETWEEN("el__Site_Onboarding"."TIMESTAMP", PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')))
+          unit: ' days'
+          format: ',.0f'
+          columnType: float
+          aggregation: true
+          description: ''
+          displayName: Days to SIV (median)
+        - id: d52a936e-e137-4e59-b733-102f6d3f21ce
+          pql: |
+            QUANTILE(DAYS_BETWEEN("el__Site_Onboarding"."TIMESTAMP", PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')), 0.1)
+          unit: ' days'
+          format: ',.0f'
+          columnType: float
+          aggregation: true
+          description: 10% of sites have less margin than this; negative = after the site milestone.
+          displayName: Days to SIV (P10, latest sites)
+        - id: 094c7f13-3d6c-418b-998b-70f106dfece9
+          pql: |
+            AVG(CASE WHEN DAYS_BETWEEN("el__Site_Onboarding"."TIMESTAMP", PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) >= 0 THEN 1.0 WHEN DAYS_BETWEEN("el__Site_Onboarding"."TIMESTAMP", PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')) IS NOT NULL THEN 0.0 ELSE NULL END)
+          unit: ''
+          format: .0%
+          columnType: float
+          aggregation: true
+          description: ''
+          displayName: Before SIV

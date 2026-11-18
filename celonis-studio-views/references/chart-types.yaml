@@ -1,0 +1,68 @@
+  - id: 4c5fd9f5-4a98-40a3-aa8b-68e925f3a042
+    name: New tab 1
+    visible: true
+    grid:
+      elements:
+        - id: 6a5075c6-9095-4e68-b050-d40422fb267e
+          componentId: box-plot-9c70bcc7-cdbd-4ae0-8bd3-c83f17444302
+          position:
+            positionX: 11
+            positionY: 1
+            width: 8
+            height: 24
+        - id: 980ff9ad-873f-4297-b2d4-359772dfabd5
+          componentId: signal-link-explorer-560a3032-a219-4704-93d8-5ebd78efcb9c
+          position:
+            positionX: 19
+            positionY: 1
+            width: 18
+            height: 61
+        - id: 5439947b-b1d3-44d9-a456-93d827763852
+          componentId: pie-chart-111970ea-bd23-4bb6-8f4f-de8bd4581d7f
+          position:
+            positionX: 1
+            positionY: 1
+            width: 11
+            height: 28
+        - id: 6afe3ae9-62d7-4d7f-b4d5-596ede64ebd7
+          componentId: histogram-a633cf6d-d7a9-4c2f-8d64-ddace1153a5f
+          position:
+            positionX: 1
+            positionY: 11
+            width: 18
+            height: 36
+        - id: 9ccb08d2-9768-4a2d-bd17-8b0ae6e66cf3
+          componentId: treemap-6c3c3694-f959-4a2c-94d4-331d03bf8d14
+          position:
+            positionX: 1
+            positionY: 36
+            width: 18
+            height: 36
+        - id: b91baed8-7ca2-4156-9100-bf09aba5c1e5
+          componentId: line-chart-b20ad8e7-02d9-4150-95a4-cf5a395963ff
+          position:
+            positionX: 17
+            positionY: 38
+            width: 18
+            height: 36
+      mode: full-height
+    components:
+      - id: box-plot-9c70bcc7-cdbd-4ae0-8bd3-c83f17444302
+        type: box-plot
+        settings: {}
+      - id: signal-link-explorer-560a3032-a219-4704-93d8-5ebd78efcb9c
+        type: signal-link-explorer
+        settings: {}
+      - id: pie-chart-111970ea-bd23-4bb6-8f4f-de8bd4581d7f
+        type: pie-chart
+        settings: {}
+      - id: histogram-a633cf6d-d7a9-4c2f-8d64-ddace1153a5f
+        type: histogram
+        settings: {}
+      - id: treemap-6c3c3694-f959-4a2c-94d4-331d03bf8d14
+        type: treemap
+        settings: {}
+      - id: line-chart-b20ad8e7-02d9-4150-95a4-cf5a395963ff
+        type: line-chart
+        settings: {}
+    asides: []

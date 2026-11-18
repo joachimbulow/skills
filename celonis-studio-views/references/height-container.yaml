@@ -1,0 +1,53 @@
+
+      - id: scatterplot-4a00dd15-aa6f-4f98-97b5-c16ac5090ecf
+        type: scatterplot
+        settings:
+          dataSources:
+            - id: 5146bb06-a509-4670-8454-d53570d5cd7d
+              displayName: 5146bb06-a509-4670-8454-d53570d5cd7d
+              shortDisplayName: ""
+              description: ""
+              attributes:
+                - id: 4c379857-4d13-4285-849d-ec03cd26fcdb
+                  columnType: float
+                  pql: |
+                    "o_custom_Site"."days_training_start_vs_ec"
+                  shortDisplayName: ""
+                  description: ""
+                  aggregation: false
+                  referencedEntity:
+                    id: O_CUSTOM_SITE.days_training_start_vs_ec
+                    type: CALCULATED_ATTRIBUTE
+                    columnType: float
+                  hasKnowledgeSyncDisplayChanges: true
+                  displayName: Training start vs approval
+                - id: 0b70b905-a569-496e-bac9-c6697087f9a5
+                  columnType: float
+                  pql: |
+                    "o_custom_Site"."days_vs_study"
+                  shortDisplayName: ""
+                  description: ""
+                  aggregation: false
+                  referencedEntity:
+                    id: O_CUSTOM_SITE.days_vs_study
+                    type: CALCULATED_ATTRIBUTE
+                    columnType: float
+                  hasKnowledgeSyncDisplayChanges: true
+          interactions:
+            scrolling: false
+          visuals:
+            - mark:
+                type: point
+                orientation: none
+                opacity: 0.5
+                point:
+                  shape: circle
+              id: 6df591cf-7ba4-4e58-beb7-470e23271899
+              order: 100
+              encodings:
+                x:
+                  field: 4c379857-4d13-4285-849d-ec03cd26fcdb
+                detail: []
+                y:
+                  field: 0b70b905-a569-496e-bac9-c6697087f9a5
+    asides: []

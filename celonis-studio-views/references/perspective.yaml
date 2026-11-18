@@ -1,0 +1,1566 @@
+kind: BASE
+metadata:
+  key: dm_perspective_custom_ssuxaispine-km
+  displayName: perspective_custom_SSUxAISpine KM
+dataModelId: ${{dm_perspective_custom_ssuxaispine}}
+isDataModelFromBG: true
+records:
+  - id: O_CUSTOM_SITECANDIDATE
+    attributes:
+      - id: Site_Candidate_NumberOfEvents
+        displayName: Number of events per object instance - Site_Candidate
+        description: This column shows the total number of events for every object instance.
+        pql: |-
+          PU_COUNT(
+            "o_custom_SiteCandidate",
+            "el__Site_Candidate"."MilestoneType"
+          )
+        format: ",.2f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: Site_Candidate_NumberOfDistinctEvents
+        displayName: Distinct events per object instance - Site_Candidate
+        description: This column shows the number of distinct events for every object instance.
+        pql: |-
+          PU_COUNT_DISTINCT(
+            "o_custom_SiteCandidate",
+            "el__Site_Candidate"."MilestoneType"
+          )
+        format: ",.3~s"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: Site_Candidate_LeadObjectVariant
+        displayName: Process variant per object instance - Site_Candidate
+        description: This column will show the process variant for every object instance. It will concatenate all the activities into one string
+        pql: VARIANT ( "el__Site_Candidate"."MilestoneType" )
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: Site_Candidate_TPT
+        displayName: TPT per object instance in days - Site_Candidate
+        description: This column will show the TPT for each object instance in days.
+        pql: |-
+          CALC_THROUGHPUT (
+            CASE_START TO CASE_END,
+            REMAP_TIMESTAMPS (
+              "el__Site_Candidate"."TIMESTAMP",
+              MILLISECONDS
+            )
+          ) / 1000 / 60 / 60 / 24
+        unit: Days
+        format: ",.2f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+    newAttributes: []
+    augmentedAttributes: []
+    flags: []
+    priorities: []
+    triggers: []
+    businessRules: []
+    type: RECORD
+    origin: PACKAGE
+  - id: EG__SITE_CANDIDATE
+    attributes:
+      - id: stepDuration
+        displayName: Step duration in days - Site_Candidate
+        description: This column will show the step duration for each activity in days.
+        pql: |-
+          DAYS_BETWEEN (
+            "eg__Site_Candidate"."TIMESTAMP_SOURCE",
+            "eg__Site_Candidate"."TIMESTAMP_TARGET"
+          )
+        unit: Days
+        format: ",.2f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: Site_Candidate_slaBreach
+        displayName: SLA flag - Site_Candidate
+        description: Time between two events is larger than a threshold
+        pql: |-
+          CASE
+            WHEN  "eg__Site_Candidate"."stepDuration" > 3
+            THEN 1
+            ELSE 0
+          END
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+    newAttributes: []
+    augmentedAttributes: []
+    flags: []
+    priorities: []
+    triggers: []
+    businessRules: []
+    type: RECORD
+    origin: PACKAGE
+  - id: O_CUSTOM_SITECONTRACT
+    attributes:
+      - id: days_from_negotiation_start_to_fully_signed
+        displayName: Days from negotiation start to fully signed
+        pql: |-
+          FLOOR(
+            DAYS_BETWEEN(
+              PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+                "el__SiteContract"."MilestoneType" IN (
+                  'Site contract: with NN',
+                  'Site contract: with site',
+                  'Site contract: with NN legal',
+                  'Site contract: with third party',
+                  'Site contract: escalated')),
+              PU_MAX("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+                "el__SiteContract"."MilestoneType" IN ('Site contract: fully signed'))
+            ) / 7.0
+          ) * 7
+        columnType: INTEGER
+        unit: " days"
+        format: ""
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: nn_site_roundtrips
+        displayName: NN Site Roundtrips
+        description: How many times a contract oscilates between the states
+        internalNote: "Counting times it was with site - minimum one "
+        pql: |-
+          GREATEST(
+
+            PU_COUNT("o_custom_SiteContract", "el__SiteContract"."MilestoneType",
+
+              "el__SiteContract"."MilestoneType" = 'Site contract: with site'),
+
+            1
+
+          )
+        columnType: INTEGER
+        format: ""
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: HASMASTERCTA
+        displayName: HasMasterCta
+        pql: '"o_custom_SiteContract"."HasMasterCta"'
+        columnType: BOOLEAN
+        format: ""
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: days_budget_to_legal_agreed
+        displayName: Days budget to legal agreed
+        description: How many times a contract oscilates between the states
+        internalNote: "Counting times it was with site - minimum one "
+        pql: |-
+          DAYS_BETWEEN(
+
+            ROUND_DAY(PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+              "el__SiteContract"."MilestoneType" = 'Site contract: budget agreed')),
+
+            ROUND_DAY(PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+              "el__SiteContract"."MilestoneType" = 'Site contract: legal terms agreed')))
+        columnType: INTEGER
+        format: ""
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: days_from_negotiation_start_to_budget_agreed
+        displayName: Days from negotiation start to budget agreed
+        description: How many times a contract oscilates between the states
+        internalNote: "Counting times it was with site - minimum one "
+        pql: |-
+          DAYS_BETWEEN(
+
+            ROUND_DAY(PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+              "el__SiteContract"."MilestoneType" IN (
+
+                'Site contract: with NN',
+
+                'Site contract: with site',
+
+                'Site contract: with NN legal',
+
+                'Site contract: with third party',
+
+                'Site contract: escalated'))),
+
+            ROUND_DAY(PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+              "el__SiteContract"."MilestoneType" = 'Site contract: budget agreed')))
+        columnType: INTEGER
+        format: ""
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: days_from_negotiation_start_to_legal_agreed
+        displayName: Days from negotiation start to legal agreed
+        description: How many times a contract oscilates between the states
+        internalNote: "Counting times it was with site - minimum one "
+        pql: |-
+          DAYS_BETWEEN(
+
+            ROUND_DAY(PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+              "el__SiteContract"."MilestoneType" IN (
+
+                'Site contract: with NN',
+
+                'Site contract: with site',
+
+                'Site contract: with NN legal',
+
+                'Site contract: with third party',
+
+                'Site contract: escalated'))),
+
+            ROUND_DAY(PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+              "el__SiteContract"."MilestoneType" = 'Site contract: legal terms agreed')))
+        columnType: INTEGER
+        format: ""
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: days_legal_to_budget_agreed
+        displayName: Days legal to budget agreed
+        internalNote: "Counting times it was with site - minimum one "
+        pql: |-
+          DAYS_BETWEEN(
+
+            ROUND_DAY(PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+              "el__SiteContract"."MilestoneType" = 'Site contract: legal terms agreed')),
+
+            ROUND_DAY(PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+              "el__SiteContract"."MilestoneType" = 'Site contract: budget agreed')))
+        columnType: INTEGER
+        format: ""
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+    newAttributes: []
+    augmentedAttributes: []
+    flags: []
+    priorities: []
+    triggers: []
+    businessRules: []
+    type: RECORD
+    origin: PACKAGE
+  - id: O_CUSTOM_SITETASK
+    attributes:
+      - id: SiteTaskEvent_NumberOfEvents
+        displayName: Number of events per object instance - SiteTaskEvent
+        description: This column shows the total number of events for every object instance.
+        pql: |-
+          PU_COUNT(
+            "o_custom_SiteTask",
+            "el__SiteTaskEvent"."MilestoneType"
+          )
+        format: ",.2f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: SiteTaskEvent_NumberOfDistinctEvents
+        displayName: Distinct events per object instance - SiteTaskEvent
+        description: This column shows the number of distinct events for every object instance.
+        pql: |-
+          PU_COUNT_DISTINCT(
+            "o_custom_SiteTask",
+            "el__SiteTaskEvent"."MilestoneType"
+          )
+        format: ",.3~s"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: SiteTaskEvent_LeadObjectVariant
+        displayName: Process variant per object instance - SiteTaskEvent
+        description: This column will show the process variant for every object instance. It will concatenate all the activities into one string
+        pql: VARIANT ( "el__SiteTaskEvent"."MilestoneType" )
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: SiteTaskEvent_TPT
+        displayName: TPT per object instance in days - SiteTaskEvent
+        description: This column will show the TPT for each object instance in days.
+        pql: |-
+          CALC_THROUGHPUT (
+            CASE_START TO CASE_END,
+            REMAP_TIMESTAMPS (
+              "el__SiteTaskEvent"."TIMESTAMP",
+              MILLISECONDS
+            )
+          ) / 1000 / 60 / 60 / 24
+        unit: Days
+        format: ",.2f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: task_completed_time
+        displayName: Task completed time
+        description: First time the task reached Completed. Null = never completed.
+        pql: "PU_MIN(\"o_custom_SiteTask\", \"el__SiteTaskEvent\".\"TIMESTAMP\", \"el__SiteTaskEvent\".\"MilestoneType\" = 'SiteTask: Completed')"
+        columnType: DATE
+        unit: ""
+        format: ""
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: task_ended_time
+        displayName: Task ended time
+        description: First time the task reached Completed, Terminated or Not Applicable. Null = still open.
+        pql: "PU_MIN(\"o_custom_SiteTask\", \"el__SiteTaskEvent\".\"TIMESTAMP\", \"el__SiteTaskEvent\".\"MilestoneType\" IN ('SiteTask: Completed', 'SiteTask: Terminated', 'SiteTask: Not Applicable'))"
+        columnType: DATE
+        unit: ""
+        format: ""
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: task_final_status
+        displayName: Task final status
+        description: Latest status of the task.
+        pql: PU_LAST("o_custom_SiteTask", "el__SiteTaskEvent"."MilestoneType")
+        columnType: STRING
+        unit: ""
+        format: ""
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: task_days_to_complete
+        displayName: Task days to complete
+        description: Days from task creation to first Completed. Null = never completed.
+        pql: DAYS_BETWEEN(ROUND_DAY("o_custom_SiteTask"."CreatedUtc"), ROUND_DAY("o_custom_SiteTask"."task_completed_time"))
+        columnType: INTEGER
+        unit: " days"
+        format: ",.0f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: task_reworked
+        displayName: Task reworked
+        description: 1 = the task went through Feedback or Ready for New Upload at least once.
+        pql: "CASE WHEN PU_COUNT(\"o_custom_SiteTask\", \"el__SiteTaskEvent\".\"MilestoneType\", \"el__SiteTaskEvent\".\"MilestoneType\" IN ('SiteTask: Feedback', 'SiteTask: Ready for New Upload')) > 0 THEN 1
+          ELSE 0 END"
+        columnType: INTEGER
+        unit: ""
+        format: ""
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+    newAttributes: []
+    augmentedAttributes: []
+    flags: []
+    priorities: []
+    triggers: []
+    businessRules: []
+    type: RECORD
+    origin: PACKAGE
+  - id: EG__SITETASKEVENT
+    attributes:
+      - id: stepDuration
+        displayName: Step duration in days - SiteTaskEvent
+        description: This column will show the step duration for each activity in days.
+        pql: |-
+          DAYS_BETWEEN (
+            "eg__SiteTaskEvent"."TIMESTAMP_SOURCE",
+            "eg__SiteTaskEvent"."TIMESTAMP_TARGET"
+          )
+        unit: Days
+        format: ",.2f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: SiteTaskEvent_slaBreach
+        displayName: SLA flag - SiteTaskEvent
+        description: Time between two events is larger than a threshold
+        pql: |-
+          CASE
+            WHEN  "eg__SiteTaskEvent"."stepDuration" > 3
+            THEN 1
+            ELSE 0
+          END
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+    newAttributes: []
+    augmentedAttributes: []
+    flags: []
+    priorities: []
+    triggers: []
+    businessRules: []
+    type: RECORD
+    origin: PACKAGE
+  - id: O_CUSTOM_SITE
+    attributes:
+      - id: site_task_count
+        displayName: Connect tasks
+        description: Distinct Connect tasks linked to the site.
+        pql: PU_COUNT_DISTINCT("o_custom_Site", BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."ID"))
+        columnType: INTEGER
+        unit: ""
+        format: ",.0f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: date_selection
+        displayName: Site Selected date
+        description: First 'Site Selected' milestone of the site.
+        pql: PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Site Selected')
+        columnType: DATE
+        unit: ""
+        format: ""
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: tasks_before_selection
+        displayName: Tasks created before selection
+        description: Connect tasks created on or before Site Selected.
+        pql: PU_COUNT_DISTINCT("o_custom_Site", BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."ID"), BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."CreatedUtc") <=
+          "o_custom_Site"."date_selection")
+        columnType: INTEGER
+        unit: ""
+        format: ",.0f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: open_tasks_at_selection
+        displayName: Tasks open at selection
+        description: Tasks created on or before Site Selected that had not ended by then.
+        pql: PU_COUNT_DISTINCT("o_custom_Site", BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."ID"), BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."CreatedUtc") <=
+          "o_custom_Site"."date_selection" AND (BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."task_ended_time") IS NULL OR BIND("r_o_custom_SiteTask__Site",
+          "o_custom_SiteTask"."task_ended_time") > "o_custom_Site"."date_selection"))
+        columnType: INTEGER
+        unit: ""
+        format: ",.0f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: days_last_task_to_selection
+        displayName: Days last task done to selection
+        description: Days from the last completion of a task created before Site Selected to Site Selected. Positive = done before. Negative = done after. Null = no completed task or no milestone.
+        pql: DAYS_BETWEEN(ROUND_DAY(PU_MAX("o_custom_Site", BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."task_completed_time"), BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."CreatedUtc") <=
+          "o_custom_Site"."date_selection")), ROUND_DAY("o_custom_Site"."date_selection"))
+        columnType: INTEGER
+        unit: " days"
+        format: ",.0f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: date_activation
+        displayName: Site Activation date
+        description: First 'Site Activation' milestone of the site.
+        pql: PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Site Activation')
+        columnType: DATE
+        unit: ""
+        format: ""
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: tasks_before_activation
+        displayName: Tasks created before activation
+        description: Connect tasks created on or before Site Activation.
+        pql: PU_COUNT_DISTINCT("o_custom_Site", BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."ID"), BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."CreatedUtc") <=
+          "o_custom_Site"."date_activation")
+        columnType: INTEGER
+        unit: ""
+        format: ",.0f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: open_tasks_at_activation
+        displayName: Tasks open at activation
+        description: Tasks created on or before Site Activation that had not ended by then.
+        pql: PU_COUNT_DISTINCT("o_custom_Site", BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."ID"), BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."CreatedUtc") <=
+          "o_custom_Site"."date_activation" AND (BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."task_ended_time") IS NULL OR BIND("r_o_custom_SiteTask__Site",
+          "o_custom_SiteTask"."task_ended_time") > "o_custom_Site"."date_activation"))
+        columnType: INTEGER
+        unit: ""
+        format: ",.0f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: days_last_task_to_activation
+        displayName: Days last task done to activation
+        description: Days from the last completion of a task created before Site Activation to Site Activation. Positive = done before. Negative = done after. Null = no completed task or no milestone.
+        pql: DAYS_BETWEEN(ROUND_DAY(PU_MAX("o_custom_Site", BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."task_completed_time"), BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."CreatedUtc") <=
+          "o_custom_Site"."date_activation")), ROUND_DAY("o_custom_Site"."date_activation"))
+        columnType: INTEGER
+        unit: " days"
+        format: ",.0f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: date_siv
+        displayName: Initiation Visit date
+        description: First 'Initiation Visit' milestone of the site.
+        pql: PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP", "el__Site"."MilestoneType" = 'Initiation Visit')
+        columnType: DATE
+        unit: ""
+        format: ""
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: tasks_before_siv
+        displayName: Tasks created before SIV
+        description: Connect tasks created on or before Initiation Visit.
+        pql: PU_COUNT_DISTINCT("o_custom_Site", BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."ID"), BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."CreatedUtc") <= "o_custom_Site"."date_siv")
+        columnType: INTEGER
+        unit: ""
+        format: ",.0f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: open_tasks_at_siv
+        displayName: Tasks open at SIV
+        description: Tasks created on or before Initiation Visit that had not ended by then.
+        pql: PU_COUNT_DISTINCT("o_custom_Site", BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."ID"), BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."CreatedUtc") <= "o_custom_Site"."date_siv"
+          AND (BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."task_ended_time") IS NULL OR BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."task_ended_time") >
+          "o_custom_Site"."date_siv"))
+        columnType: INTEGER
+        unit: ""
+        format: ",.0f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: days_last_task_to_siv
+        displayName: Days last task done to SIV
+        description: Days from the last completion of a task created before Initiation Visit to Initiation Visit. Positive = done before. Negative = done after. Null = no completed task or no milestone.
+        pql: DAYS_BETWEEN(ROUND_DAY(PU_MAX("o_custom_Site", BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."task_completed_time"), BIND("r_o_custom_SiteTask__Site", "o_custom_SiteTask"."CreatedUtc") <=
+          "o_custom_Site"."date_siv")), ROUND_DAY("o_custom_Site"."date_siv"))
+        columnType: INTEGER
+        unit: " days"
+        format: ",.0f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: days_selection_to_activation
+        displayName: Days Site Selected to Site Activation
+        description: Days from Site Selected to Site Activation. Null = one of them is missing.
+        pql: DAYS_BETWEEN(ROUND_DAY("o_custom_Site"."date_selection"), ROUND_DAY("o_custom_Site"."date_activation"))
+        columnType: INTEGER
+        unit: " days"
+        format: ",.0f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: days_selection_to_training_50
+        displayName: Days Site Selected to 50% Training done
+        description: Days from Site Selected until half of the site's Training tasks were completed. Robust to single early or late tasks. Null = no completed Training task or no selection.
+        pql: DAYS_BETWEEN(ROUND_DAY("o_custom_Site"."date_selection"), ROUND_DAY(PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP", "el__Site_Onboarding"."MilestoneType" = '50% Training tasks
+          completed')))
+        columnType: INTEGER
+        unit: " days"
+        format: ",.0f"
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+      - id: activation_speed
+        displayName: Activation speed
+        description: "Site Selected to Site Activation compared with all sites: fastest 25%, middle 50%, slowest 25%. Null = not activated, or activation recorded before selection."
+        pql: >-
+          CASE
+            WHEN "o_custom_Site"."days_selection_to_activation" IS NULL OR "o_custom_Site"."days_selection_to_activation" < 0 THEN NULL
+            WHEN "o_custom_Site"."days_selection_to_activation" <= PU_QUANTILE(CONSTANT(), "o_custom_Site"."days_selection_to_activation", 0.25, "o_custom_Site"."days_selection_to_activation" >= 0) THEN '1 Fast (fastest 25%)'
+            WHEN "o_custom_Site"."days_selection_to_activation" <= PU_QUANTILE(CONSTANT(), "o_custom_Site"."days_selection_to_activation", 0.75, "o_custom_Site"."days_selection_to_activation" >= 0) THEN '2 Typical (middle 50%)'
+            ELSE '3 Slow (slowest 25%)'
+          END
+        columnType: STRING
+        unit: ""
+        format: ""
+        type: ATTRIBUTE
+        attributeSource: KNOWLEDGE_MODEL
+        validationStatus:
+          validationStatusType: OPEN
+    newAttributes: []
+    augmentedAttributes: []
+    flags: []
+    priorities: []
+    triggers: []
+    businessRules: []
+    type: RECORD
+    origin: PACKAGE
+augmentedAttributes: []
+kpis:
+  - id: Site_Candidate_caseCount
+    displayName: Total number of objects - Site_Candidate
+    description: This metric shows the total number of distinct objects
+    pql: COUNT ( DISTINCT "o_custom_SiteCandidate"."ID")
+    format: ",.3~s"
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: Site_Candidate_variantCount
+    displayName: Distinct process variants - Site_Candidate
+    description: This metric shows the number of distinct process variants.
+    pql: COUNT ( DISTINCT "o_custom_SiteCandidate"."Site_Candidate_LeadObjectVariant")
+    format: ",.3~s"
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: Site_Candidate_avgEventsPerObject
+    displayName: Avg number of events per object - Site_Candidate
+    description: This metric shows the average number of events per case.
+    pql: AVG ( "o_custom_SiteCandidate"."Site_Candidate_NumberOfEvents" )
+    format: ",.3~s"
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: Site_Candidate_minTPT
+    displayName: Min TPT in days - Site_Candidate
+    description: This metric shows the minimum throughput time for Site_Candidate.
+    pql: MIN ("o_custom_SiteCandidate"."Site_Candidate_TPT")
+    unit: Days
+    format: ",.2f"
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: Site_Candidate_maxTPT
+    displayName: Max TPT in days - Site_Candidate
+    description: This metric shows the maximum throughput time for Site_Candidate.
+    pql: MAX ("o_custom_SiteCandidate"."Site_Candidate_TPT")
+    unit: Days
+    format: ",.2f"
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: Site_Candidate_avgTPT
+    displayName: Avg TPT in days - Site_Candidate
+    description: This metric shows the average throughput time for Site_Candidate.
+    pql: AVG ("o_custom_SiteCandidate"."Site_Candidate_TPT")
+    unit: Days
+    format: ",.2f"
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: Site_Candidate_medianTPT
+    displayName: Median TPT in days - Site_Candidate
+    description: This metric shows the median throughput time for Site_Candidate.
+    pql: MEDIAN ("o_custom_SiteCandidate"."Site_Candidate_TPT")
+    unit: Days
+    format: ",.2f"
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: sitecontract_e2e
+    displayName: SiteContract E2E
+    shortDisplayName: SCE2E
+    pql: |-
+      MEDIAN(
+
+        DAYS_BETWEEN(
+
+          PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN (
+
+              'Site contract: with NN',
+
+              'Site contract: with site',
+
+              'Site contract: with NN legal',
+
+              'Site contract: with third party',
+
+              'Site contract: escalated')),
+
+          PU_MAX("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN ('Site contract: fully signed'))
+
+        )
+
+      )
+    format: ""
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    desiredDirection: DECREASE
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: sitecontract_e2e_p90
+    displayName: SiteContract E2E P90
+    pql: |-
+      QUANTILE(
+
+        DAYS_BETWEEN(
+
+          PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN (
+
+              'Site contract: with NN',
+
+              'Site contract: with site',
+
+              'Site contract: with NN legal',
+
+              'Site contract: with third party',
+
+              'Site contract: escalated')),
+
+          PU_MAX("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN ('Site contract: fully signed'))
+
+        ),
+
+        0.9
+
+      )
+    format: ""
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    desiredDirection: DECREASE
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: sitecontract_count_full_run
+    displayName: SiteContract Count Full Run
+    pql: |-
+      COUNT(
+
+        DAYS_BETWEEN(
+
+          PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP", "el__SiteContract"."MilestoneType" = 'Site contract: with NN'),
+
+          PU_MAX("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP", "el__SiteContract"."MilestoneType" = 'Site contract: fully signed')
+
+        )
+
+      )
+    format: ""
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    desiredDirection: NONE
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: sitecontract_agrred_to
+    displayName: SiteContract Agreed To Signed
+    pql: |-
+      MEDIAN(
+
+        DAYS_BETWEEN(
+
+          PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN ('Site contract: all terms agreed')),
+
+          PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN ('Site contract: fully signed'))
+
+        )
+
+      )
+    format: ""
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    desiredDirection: NONE
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: sitecontract_agreed_to_signed_p90
+    displayName: SiteContract Agreed To Signed P90
+    pql: |-
+      QUANTILE(
+
+        DAYS_BETWEEN(
+
+          PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN ('Site contract: all terms agreed')),
+
+          PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN ('Site contract: fully signed'))
+
+        ),
+
+        0.9
+
+      )
+    format: ""
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    desiredDirection: NONE
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: sitecontract_with_nn_to_with_site
+    displayName: SiteContract with NN to with Site
+    pql: |-
+      MEDIAN(
+
+        DAYS_BETWEEN(
+
+          PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN ('Site contract: with NN')),
+
+          PU_MAX("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN ('Site contract: with site'))
+
+        )
+
+      )
+    format: ""
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    desiredDirection: NONE
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: sitecontract_from_with_nn_to_with_site_p90
+    displayName: SiteContract from with NN to with site P90
+    pql: |-
+      QUANTILE(
+
+        DAYS_BETWEEN(
+
+          PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN ('Site contract: with NN')),
+
+          PU_MAX("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN ('Site contract: with site'))
+
+        ),
+
+        0.9
+
+      )
+    format: ""
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    desiredDirection: NONE
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: with_site_terms_agreed
+    displayName: "SiteContract: With Site -> Terms agreed"
+    pql: |-
+      MEDIAN(
+
+        DAYS_BETWEEN(
+
+          PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN ('Site contract: with site')),
+
+          PU_MAX("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN ('Site contract: all terms agreed'))
+
+        )
+
+      )
+    format: ""
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    desiredDirection: NONE
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: sitecontract_with_site_terms_agreed_p90
+    displayName: "SiteContract: With Site -> Terms agreed P90"
+    pql: |-
+      QUANTILE(
+
+        DAYS_BETWEEN(
+
+          PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN ('Site contract: with site')),
+
+          PU_MAX("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN ('Site contract: all terms agreed'))
+
+        ), 0.9
+
+      )
+    format: ""
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    desiredDirection: NONE
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: days_budget_to_legal_agreed
+    displayName: "SiteContract: Days budget to legal agreed"
+    pql: |-
+      DAYS_BETWEEN(
+
+        ROUND_DAY(PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+          "el__SiteContract"."MilestoneType" = 'Site contract: budget agreed')),
+
+        ROUND_DAY(PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+          "el__SiteContract"."MilestoneType" = 'Site contract: legal terms agreed')))
+    format: ""
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    desiredDirection: NONE
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: days_from_negotion_start_to_budget_agreed
+    displayName: "SiteContract: Days from negotion start to budget agreed"
+    pql: |-
+      DAYS_BETWEEN(
+
+        ROUND_DAY(PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+          "el__SiteContract"."MilestoneType" IN (
+
+            'Site contract: with NN', 'Site contract: with site', 'Site contract: with NN legal',
+
+            'Site contract: with third party', 'Site contract: escalated'))),
+
+        ROUND_DAY(PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+          "el__SiteContract"."MilestoneType" = 'Site contract: budget agreed')))
+    format: ""
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    desiredDirection: NONE
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: days_from_negtitation_start_to_legal_agreed
+    displayName: "SiteContract: Days from negotitation start to legal agreed"
+    pql: |-
+      DAYS_BETWEEN(
+
+        ROUND_DAY(PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+          "el__SiteContract"."MilestoneType" IN (
+
+            'Site contract: with NN', 'Site contract: with site', 'Site contract: with NN legal',
+
+            'Site contract: with third party', 'Site contract: escalated'))),
+
+        ROUND_DAY(PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+          "el__SiteContract"."MilestoneType" = 'Site contract: legal terms agreed')))
+    format: ""
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    desiredDirection: NONE
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: SiteTaskEvent_caseCount
+    displayName: Total number of objects - SiteTaskEvent
+    description: This metric shows the total number of distinct objects
+    pql: COUNT ( DISTINCT "o_custom_SiteTask"."ID")
+    format: ",.3~s"
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: SiteTaskEvent_variantCount
+    displayName: Distinct process variants - SiteTaskEvent
+    description: This metric shows the number of distinct process variants.
+    pql: COUNT ( DISTINCT "o_custom_SiteTask"."SiteTaskEvent_LeadObjectVariant")
+    format: ",.3~s"
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: SiteTaskEvent_avgEventsPerObject
+    displayName: Avg number of events per object - SiteTaskEvent
+    description: This metric shows the average number of events per case.
+    pql: AVG ( "o_custom_SiteTask"."SiteTaskEvent_NumberOfEvents" )
+    format: ",.3~s"
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: SiteTaskEvent_minTPT
+    displayName: Min TPT in days - SiteTaskEvent
+    description: This metric shows the minimum throughput time for SiteTaskEvent.
+    pql: MIN ("o_custom_SiteTask"."SiteTaskEvent_TPT")
+    unit: Days
+    format: ",.2f"
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: SiteTaskEvent_maxTPT
+    displayName: Max TPT in days - SiteTaskEvent
+    description: This metric shows the maximum throughput time for SiteTaskEvent.
+    pql: MAX ("o_custom_SiteTask"."SiteTaskEvent_TPT")
+    unit: Days
+    format: ",.2f"
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: SiteTaskEvent_avgTPT
+    displayName: Avg TPT in days - SiteTaskEvent
+    description: This metric shows the average throughput time for SiteTaskEvent.
+    pql: AVG ("o_custom_SiteTask"."SiteTaskEvent_TPT")
+    unit: Days
+    format: ",.2f"
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+  - id: SiteTaskEvent_medianTPT
+    displayName: Median TPT in days - SiteTaskEvent
+    description: This metric shows the median throughput time for SiteTaskEvent.
+    pql: MEDIAN ("o_custom_SiteTask"."SiteTaskEvent_TPT")
+    unit: Days
+    format: ",.2f"
+    breakdowns: []
+    aggregations: []
+    parameters: []
+    targets: []
+    type: KPI
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+    isOverridable: true
+filters:
+  - id: sitecontract_has_e2e
+    displayName: SiteContract has E2E
+    shortDisplayName: ""
+    description: ""
+    internalNote: ""
+    pql: |-
+      FILTER DAYS_BETWEEN(
+
+          PU_MIN("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN (
+
+              'Site contract: with NN',
+
+              'Site contract: with site',
+
+              'Site contract: with NN legal',
+
+              'Site contract: with third party',
+
+              'Site contract: escalated')),
+
+          PU_MAX("o_custom_SiteContract", "el__SiteContract"."TIMESTAMP",
+
+            "el__SiteContract"."MilestoneType" IN ('Site contract: fully signed'))
+
+        ) > 0
+    type: FILTER
+    origin: PACKAGE
+    validationStatus:
+      validationStatusType: OPEN
+variables: []
+activities: []
+eventLogsMetadata:
+  eventLogs: []
+  transitions: []
+  kpiViews: []
+anomalies: []
+eventLogsV2:
+  - id: Site
+    displayName: Site
+    shortDisplayName: ""
+    description: ""
+    internalNote: ""
+    leadObjectId: o_custom_Site
+    objectFilter: ""
+    eventTypes:
+      - id: e_custom_CompleteSiteMilestone
+        activityDetailAttributes: []
+    activityColumnId: MilestoneType
+    color: var(--process-two-10)
+    validationStatus:
+      validationStatusType: OPEN
+    type: EVENT_LOG_V2
+    activityColumnPql: '"el__Site"."MilestoneType"'
+    registeredEventLogTableName: el__Site
+    registeredEdgeTableName: eg__Site
+  - id: Study
+    displayName: Study
+    shortDisplayName: ""
+    description: ""
+    internalNote: ""
+    leadObjectId: o_custom_Study
+    objectFilter: ""
+    eventTypes:
+      - id: e_custom_CompleteStudyMilestone
+        activityDetailAttributes: []
+    activityColumnId: MilestoneType
+    color: var(--process-one-10)
+    validationStatus:
+      validationStatusType: OPEN
+    type: EVENT_LOG_V2
+    activityColumnPql: '"el__Study"."MilestoneType"'
+    registeredEventLogTableName: el__Study
+    registeredEdgeTableName: eg__Study
+  - id: Site_Selection
+    displayName: Site Selection
+    shortDisplayName: ""
+    description: ""
+    internalNote: ""
+    leadObjectId: o_custom_Site
+    objectFilter: ""
+    eventTypes:
+      - id: e_custom_ApproveSiteDoc
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_ApproveSiteDoc\".\"Subprocess\" IN ( 'Site Selection' )) "
+      - id: e_custom_CreateRoleSite
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_CreateRoleSite\".\"Subprocess\" IN ( 'Site Selection' )) "
+      - id: e_custom_CreateSite
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_CreateSite\".\"Subprocess\" IN ( 'Site Selection' )) "
+      - id: e_custom_CreateSiteDoc
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_CreateSiteDoc\".\"Subprocess\" IN ( 'Site Selection' )) "
+      - id: e_custom_PlanSiteDate
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_PlanSiteDate\".\"Subprocess\" IN ( 'Site Selection' )) "
+      - id: e_custom_UpdateSiteLifecycle
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_UpdateSiteLifecycle\".\"Subprocess\" IN ( 'Site Selection' )) "
+      - id: e_custom_SiteContractEvent
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_SiteContractEvent\".\"Subprocess\" IN ( 'Site Selection' )) "
+      - id: e_custom_CompleteSiteMilestone
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_CompleteSiteMilestone\".\"Subprocess\" IN ( 'Site Selection' )) "
+    activityColumnId: MilestoneType
+    color: var(--process-three-10)
+    validationStatus:
+      validationStatusType: OPEN
+    type: EVENT_LOG_V2
+    activityColumnPql: '"el__Site_Selection"."MilestoneType"'
+    registeredEventLogTableName: el__Site_Selection
+    registeredEdgeTableName: eg__Site_Selection
+  - id: Site_Onboarding
+    displayName: Site Onboarding
+    shortDisplayName: ""
+    description: ""
+    internalNote: ""
+    leadObjectId: o_custom_Site
+    objectFilter: ""
+    eventTypes:
+      - id: e_custom_CreateRoleSite
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_CreateRoleSite\".\"Subprocess\" IN ( 'Site Onboarding' )) "
+      - id: e_custom_SiteTaskMilestone
+        activityDetailAttributes: []
+      - id: e_custom_UpdateSiteLifecycle
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_UpdateSiteLifecycle\".\"Subprocess\" IN ( 'Site Onboarding' )) "
+      - id: e_custom_CompleteSiteMilestone
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_CompleteSiteMilestone\".\"Subprocess\" IN ( 'Site Onboarding' )) "
+    activityColumnId: MilestoneType
+    color: var(--process-four-10)
+    validationStatus:
+      validationStatusType: OPEN
+    type: EVENT_LOG_V2
+    activityColumnPql: '"el__Site_Onboarding"."MilestoneType"'
+    registeredEventLogTableName: el__Site_Onboarding
+    registeredEdgeTableName: eg__Site_Onboarding
+  - id: SiteStudyHub
+    displayName: SiteStudyHub
+    shortDisplayName: ""
+    description: ""
+    internalNote: ""
+    leadObjectId: o_custom_Site
+    objectFilter: ""
+    eventTypes:
+      - id: e_custom_CreateSite
+        activityDetailAttributes: []
+      - id: e_custom_CompleteSiteMilestone
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_CompleteSiteMilestone\".\"MilestoneType\" IN ( 'Country Allocated','Essential Docs Completed','Green Light','IRB/IEC Approval','Protocol Approval','Selection Visit /
+          Contact','Site Selected' )) "
+      - id: e_custom_CompleteSiteMilestoneStudyhub
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_CompleteSiteMilestoneStudyhub\".\"MilestoneType\" IN ( 'Site Contacted','Site Excluded','Confidentiality Agreement Completed','Confidentiality Agreement
+          Received','Feasibility Questionnaire Completed','Feasibility Questionnaire Received','Feasibility Status Cleared','Other Feasibility Status Updated','Site Removed from Selection List','Site
+          Selected for Initiation Visit','Site Selected for Selection Visit','Site Selection Recorded','Site Selection Visit Date Cleared','Site Marked for Contact','Site Interest Recorded' )) "
+    activityColumnId: MilestoneType
+    color: var(--process-five-10)
+    validationStatus:
+      validationStatusType: OPEN
+    type: EVENT_LOG_V2
+    activityColumnPql: '"el__SiteStudyHub"."MilestoneType"'
+    registeredEventLogTableName: el__SiteStudyHub
+    registeredEdgeTableName: eg__SiteStudyHub
+  - id: Site_Candidate
+    displayName: Site Candidate
+    shortDisplayName: ""
+    description: ""
+    internalNote: ""
+    leadObjectId: o_custom_SiteCandidate
+    objectFilter: ""
+    eventTypes:
+      - id: e_custom_CreateSite
+        activityDetailAttributes: []
+      - id: e_custom_CreateSiteCandidate
+        activityDetailAttributes: []
+      - id: e_custom_SiteCandidateFeasibility
+        activityDetailAttributes: []
+    activityColumnId: MilestoneType
+    color: var(--process-six-10)
+    validationStatus:
+      validationStatusType: OPEN
+    type: EVENT_LOG_V2
+    activityColumnPql: '"el__Site_Candidate"."MilestoneType"'
+    registeredEventLogTableName: el__Site_Candidate
+    registeredEdgeTableName: eg__Site_Candidate
+  - id: Country
+    displayName: Country
+    shortDisplayName: ""
+    description: ""
+    internalNote: ""
+    leadObjectId: o_custom_Country
+    objectFilter: ""
+    eventTypes:
+      - id: e_custom_CreateCountry
+        activityDetailAttributes: []
+      - id: e_custom_CompleteCountryMilestone
+        activityDetailAttributes: []
+    activityColumnId: MilestoneType
+    color: var(--process-one-20)
+    validationStatus:
+      validationStatusType: OPEN
+    type: EVENT_LOG_V2
+    activityColumnPql: '"el__Country"."MilestoneType"'
+    registeredEventLogTableName: el__Country
+    registeredEdgeTableName: eg__Country
+  - id: Country_Candidate
+    displayName: Country Candidate
+    shortDisplayName: ""
+    description: ""
+    internalNote: ""
+    leadObjectId: o_custom_CountryCandidate
+    objectFilter: ""
+    eventTypes:
+      - id: e_custom_CountryAllocationFinalAllocation
+        activityDetailAttributes: []
+      - id: e_custom_CountryAllocationLongList
+        activityDetailAttributes: []
+      - id: e_custom_CountryAllocationScenarioCreated
+        activityDetailAttributes: []
+      - id: e_custom_CountryAllocationShortList
+        activityDetailAttributes: []
+      - id: e_custom_CompleteCountryMilestone
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_CompleteCountryMilestone\".\"MilestoneType\" IN ( 'Country Allocated' )) "
+    activityColumnId: MilestoneType
+    color: var(--process-two-20)
+    validationStatus:
+      validationStatusType: OPEN
+    type: EVENT_LOG_V2
+    activityColumnPql: '"el__Country_Candidate"."MilestoneType"'
+    registeredEventLogTableName: el__Country_Candidate
+    registeredEdgeTableName: eg__Country_Candidate
+  - id: SiteMilestone
+    displayName: SiteMilestone
+    shortDisplayName: ""
+    description: ""
+    internalNote: ""
+    leadObjectId: o_custom_SiteMilestone
+    objectFilter: ""
+    eventTypes:
+      - id: e_custom_CompleteSiteMilestone
+        activityDetailAttributes: []
+    activityColumnId: MilestoneType
+    color: var(--process-three-20)
+    validationStatus:
+      validationStatusType: OPEN
+    type: EVENT_LOG_V2
+    activityColumnPql: '"el__SiteMilestone"."MilestoneType"'
+    registeredEventLogTableName: el__SiteMilestone
+    registeredEdgeTableName: eg__SiteMilestone
+  - id: Site_Activation
+    displayName: Site Activation
+    shortDisplayName: ""
+    description: ""
+    internalNote: ""
+    leadObjectId: o_custom_Site
+    objectFilter: ""
+    eventTypes:
+      - id: e_custom_CreateSiteDoc
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_CreateSiteDoc\".\"Subprocess\" IN ( 'Site Activation' )) "
+      - id: e_custom_PlanSiteDate
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_PlanSiteDate\".\"Subprocess\" IN ( 'Site Activation' )) "
+      - id: e_custom_UpdateSiteLifecycle
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_UpdateSiteLifecycle\".\"Subprocess\" IN ( 'Site Activation' )) "
+      - id: e_custom_CompleteSiteMilestone
+        activityDetailAttributes: []
+        eventFilter: " FILTER (\"e_custom_CompleteSiteMilestone\".\"Subprocess\" IN ( 'Site Activation' )) "
+    activityColumnId: MilestoneType
+    color: var(--process-four-20)
+    validationStatus:
+      validationStatusType: OPEN
+    type: EVENT_LOG_V2
+    activityColumnPql: '"el__Site_Activation"."MilestoneType"'
+    registeredEventLogTableName: el__Site_Activation
+    registeredEdgeTableName: eg__Site_Activation
+  - id: SiteContract
+    displayName: SiteContract
+    shortDisplayName: ""
+    description: ""
+    internalNote: ""
+    leadObjectId: o_custom_SiteContract
+    objectFilter: ""
+    eventTypes:
+      - id: e_custom_SiteContractEvent
+        activityDetailAttributes: []
+    activityColumnId: MilestoneType
+    color: var(--process-five-20)
+    validationStatus:
+      validationStatusType: OPEN
+    type: EVENT_LOG_V2
+    activityColumnPql: '"el__SiteContract"."MilestoneType"'
+    registeredEventLogTableName: el__SiteContract
+    registeredEdgeTableName: eg__SiteContract
+  - id: CTAStudy
+    displayName: CTAStudy
+    shortDisplayName: ""
+    description: ""
+    internalNote: ""
+    leadObjectId: o_custom_Study
+    objectFilter: ""
+    eventTypes:
+      - id: e_custom_CompleteGlobalCTAMilestone
+        activityDetailAttributes: []
+        viaRelationship: GlobalCTAMilestone
+      - id: e_custom_CompleteStudyMilestone
+        activityDetailAttributes: []
+    activityColumnId: MilestoneType
+    color: var(--process-six-20)
+    validationStatus:
+      validationStatusType: OPEN
+    type: EVENT_LOG_V2
+    activityColumnPql: '"el__CTAStudy"."MilestoneType"'
+    registeredEventLogTableName: el__CTAStudy
+    registeredEdgeTableName: eg__CTAStudy
+  - id: CTACountry
+    displayName: CTACountry
+    shortDisplayName: ""
+    description: ""
+    internalNote: ""
+    leadObjectId: o_custom_Country
+    objectFilter: ""
+    eventTypes:
+      - id: e_custom_CreateCountry
+        activityDetailAttributes: []
+      - id: e_custom_CompleteCountryMilestone
+        activityDetailAttributes: []
+      - id: e_custom_CompleteNationalCTAMilestone
+        activityDetailAttributes: []
+        viaRelationship: NationalCTAMilestone
+    activityColumnId: MilestoneType
+    color: var(--process-one-30)
+    validationStatus:
+      validationStatusType: OPEN
+    type: EVENT_LOG_V2
+    activityColumnPql: '"el__CTACountry"."MilestoneType"'
+    registeredEventLogTableName: el__CTACountry
+    registeredEdgeTableName: eg__CTACountry
+  - id: SiteTaskEvent
+    displayName: SiteTaskEvent
+    shortDisplayName: ""
+    description: ""
+    internalNote: ""
+    leadObjectId: o_custom_SiteTask
+    objectFilter: ""
+    eventTypes:
+      - id: e_custom_SiteTaskEvent
+        activityDetailAttributes: []
+    activityColumnId: MilestoneType
+    color: var(--process-two-30)
+    validationStatus:
+      validationStatusType: OPEN
+    type: EVENT_LOG_V2
+    activityColumnPql: '"el__SiteTaskEvent"."MilestoneType"'
+    registeredEventLogTableName: el__SiteTaskEvent
+    registeredEdgeTableName: eg__SiteTaskEvent
+eventLogs: []
+customObjects: []
+ruleGroups: []
+visualMappings: []
+id: e440a228_5457_4f12_8a9d_a513f7821576.dm_perspective_custom_ssuxaispine-km
+tenantId: 66f6a793-c9cd-4bf0-8ad4-3a92125f5250
+isOverridable: true
+actions: []
+calculatedAttributes: []
+nodeEntityId: f2c2d1e0-66b5-4022-84ab-983d4091adf5

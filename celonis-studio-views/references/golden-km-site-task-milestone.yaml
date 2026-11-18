@@ -1,0 +1,345 @@
+# GOLDEN EXAMPLE - Knowledge Model additions for Connect task milestones vs site milestones.
+# Merge each list into the matching section of dm_perspective_custom_ssuxaispine-km
+# (append attributes to the existing O_CUSTOM_SITE record if it exists; Studio adds origin/validationStatus).
+# Pattern: one record attribute per milestone pair -> KPI family on top -> filter for the population.
+records:
+- id: O_CUSTOM_SITE
+  attributes:
+  - id: days_training_to_siv
+    displayName: Days Training done to SIV
+    description: 'Days from ''Task: Last Training completed'' to ''Initiation Visit''. Positive = task milestone first. Negative = it came after SIV. Null = one of them is missing.'
+    pql: |-
+      DAYS_BETWEEN(
+        ROUND_DAY(PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP",
+          "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed')),
+        ROUND_DAY(PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP",
+          "el__Site"."MilestoneType" = 'Initiation Visit')))
+    columnType: INTEGER
+    unit: ' days'
+    format: ',.0f'
+    type: ATTRIBUTE
+    attributeSource: KNOWLEDGE_MODEL
+  - id: days_training_to_green_light
+    displayName: Days Training done to Green Light
+    description: 'Days from ''Task: Last Training completed'' to ''Green Light''. Positive = task milestone first. Negative = it came after Green Light. Null = one of them is missing.'
+    pql: |-
+      DAYS_BETWEEN(
+        ROUND_DAY(PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP",
+          "el__Site_Onboarding"."MilestoneType" = 'Task: Last Training completed')),
+        ROUND_DAY(PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP",
+          "el__Site"."MilestoneType" = 'Green Light')))
+    columnType: INTEGER
+    unit: ' days'
+    format: ',.0f'
+    type: ATTRIBUTE
+    attributeSource: KNOWLEDGE_MODEL
+  - id: days_esignature_to_siv
+    displayName: Days eSignature done to SIV
+    description: 'Days from ''Task: Last eSignature completed'' to ''Initiation Visit''. Positive = task milestone first. Negative = it came after SIV. Null = one of them is missing.'
+    pql: |-
+      DAYS_BETWEEN(
+        ROUND_DAY(PU_MIN("o_custom_Site", "el__Site_Onboarding"."TIMESTAMP",
+          "el__Site_Onboarding"."MilestoneType" = 'Task: Last eSignature completed')),
+        ROUND_DAY(PU_MIN("o_custom_Site", "el__Site"."TIMESTAMP",
+          "el__Site"."MilestoneType" = 'Initiation Visit')))
+    columnType: INTEGER
+    unit: ' days'
+    format: ',.0f'
+    type: ATTRIBUTE
+    attributeSource: KNOWLEDGE_MODEL
+kpis:
+- id: site_training_to_siv_n
+  displayName: 'Site: Training done and SIV, n'
+  shortDisplayName: ''
+  description: 'Sites with both ''Task: Last Training completed'' and ''Initiation Visit''.'
+  pql: |-
+    COUNT("o_custom_Site"."days_training_to_siv")
+  unit: ''
+  format: ',.0f'
+  desiredDirection: NONE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+- id: site_training_to_siv_share_before
+  displayName: 'Site: Training done before SIV'
+  shortDisplayName: ''
+  description: 'Share of sites with both where ''Task: Last Training completed'' is on or before ''Initiation Visit''.'
+  pql: |-
+    AVG(CASE WHEN "o_custom_Site"."days_training_to_siv" >= 0 THEN 1.0
+      WHEN "o_custom_Site"."days_training_to_siv" IS NOT NULL THEN 0.0
+      ELSE NULL END)
+  unit: ''
+  format: .0%
+  desiredDirection: INCREASE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+- id: site_training_to_siv_median
+  displayName: 'Site: Training done → SIV, median'
+  shortDisplayName: ''
+  description: Median days of margin before SIV, for sites that finished on time.
+  pql: |-
+    MEDIAN(CASE WHEN "o_custom_Site"."days_training_to_siv" >= 0 THEN "o_custom_Site"."days_training_to_siv" END)
+  unit: days
+  format: ',.0f'
+  desiredDirection: NONE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+- id: site_training_to_siv_p90
+  displayName: 'Site: Training done → SIV, P90'
+  shortDisplayName: ''
+  description: 90% of on-time sites have at most this many days of margin before SIV.
+  pql: |-
+    QUANTILE(CASE WHEN "o_custom_Site"."days_training_to_siv" >= 0 THEN "o_custom_Site"."days_training_to_siv" END, 0.9)
+  unit: days
+  format: ',.0f'
+  desiredDirection: NONE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+- id: site_training_to_siv_late_median
+  displayName: 'Site: Training done after SIV, median days'
+  shortDisplayName: ''
+  description: 'For late sites only: median days after SIV that ''Task: Last Training completed'' happened.'
+  pql: |-
+    MEDIAN(CASE WHEN "o_custom_Site"."days_training_to_siv" < 0 THEN -"o_custom_Site"."days_training_to_siv" END)
+  unit: days
+  format: ',.0f'
+  desiredDirection: DECREASE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+- id: site_training_to_siv_late_p90
+  displayName: 'Site: Training done after SIV, P90 days'
+  shortDisplayName: ''
+  description: 'For late sites only: 90% were done within this many days after SIV.'
+  pql: |-
+    QUANTILE(CASE WHEN "o_custom_Site"."days_training_to_siv" < 0 THEN -"o_custom_Site"."days_training_to_siv" END, 0.9)
+  unit: days
+  format: ',.0f'
+  desiredDirection: DECREASE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+- id: site_training_to_green_light_n
+  displayName: 'Site: Training done and Green Light, n'
+  shortDisplayName: ''
+  description: 'Sites with both ''Task: Last Training completed'' and ''Green Light''.'
+  pql: |-
+    COUNT("o_custom_Site"."days_training_to_green_light")
+  unit: ''
+  format: ',.0f'
+  desiredDirection: NONE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+- id: site_training_to_green_light_share_before
+  displayName: 'Site: Training done before Green Light'
+  shortDisplayName: ''
+  description: 'Share of sites with both where ''Task: Last Training completed'' is on or before ''Green Light''.'
+  pql: |-
+    AVG(CASE WHEN "o_custom_Site"."days_training_to_green_light" >= 0 THEN 1.0
+      WHEN "o_custom_Site"."days_training_to_green_light" IS NOT NULL THEN 0.0
+      ELSE NULL END)
+  unit: ''
+  format: .0%
+  desiredDirection: INCREASE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+- id: site_training_to_green_light_median
+  displayName: 'Site: Training done → Green Light, median'
+  shortDisplayName: ''
+  description: Median days of margin before Green Light, for sites that finished on time.
+  pql: |-
+    MEDIAN(CASE WHEN "o_custom_Site"."days_training_to_green_light" >= 0 THEN "o_custom_Site"."days_training_to_green_light" END)
+  unit: days
+  format: ',.0f'
+  desiredDirection: NONE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+- id: site_training_to_green_light_p90
+  displayName: 'Site: Training done → Green Light, P90'
+  shortDisplayName: ''
+  description: 90% of on-time sites have at most this many days of margin before Green Light.
+  pql: |-
+    QUANTILE(CASE WHEN "o_custom_Site"."days_training_to_green_light" >= 0 THEN "o_custom_Site"."days_training_to_green_light" END, 0.9)
+  unit: days
+  format: ',.0f'
+  desiredDirection: NONE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+- id: site_training_to_green_light_late_median
+  displayName: 'Site: Training done after Green Light, median days'
+  shortDisplayName: ''
+  description: 'For late sites only: median days after Green Light that ''Task: Last Training completed'' happened.'
+  pql: |-
+    MEDIAN(CASE WHEN "o_custom_Site"."days_training_to_green_light" < 0 THEN -"o_custom_Site"."days_training_to_green_light" END)
+  unit: days
+  format: ',.0f'
+  desiredDirection: DECREASE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+- id: site_training_to_green_light_late_p90
+  displayName: 'Site: Training done after Green Light, P90 days'
+  shortDisplayName: ''
+  description: 'For late sites only: 90% were done within this many days after Green Light.'
+  pql: |-
+    QUANTILE(CASE WHEN "o_custom_Site"."days_training_to_green_light" < 0 THEN -"o_custom_Site"."days_training_to_green_light" END, 0.9)
+  unit: days
+  format: ',.0f'
+  desiredDirection: DECREASE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+- id: site_esignature_to_siv_n
+  displayName: 'Site: eSignature done and SIV, n'
+  shortDisplayName: ''
+  description: 'Sites with both ''Task: Last eSignature completed'' and ''Initiation Visit''.'
+  pql: |-
+    COUNT("o_custom_Site"."days_esignature_to_siv")
+  unit: ''
+  format: ',.0f'
+  desiredDirection: NONE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+- id: site_esignature_to_siv_share_before
+  displayName: 'Site: eSignature done before SIV'
+  shortDisplayName: ''
+  description: 'Share of sites with both where ''Task: Last eSignature completed'' is on or before ''Initiation Visit''.'
+  pql: |-
+    AVG(CASE WHEN "o_custom_Site"."days_esignature_to_siv" >= 0 THEN 1.0
+      WHEN "o_custom_Site"."days_esignature_to_siv" IS NOT NULL THEN 0.0
+      ELSE NULL END)
+  unit: ''
+  format: .0%
+  desiredDirection: INCREASE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+- id: site_esignature_to_siv_median
+  displayName: 'Site: eSignature done → SIV, median'
+  shortDisplayName: ''
+  description: Median days of margin before SIV, for sites that finished on time.
+  pql: |-
+    MEDIAN(CASE WHEN "o_custom_Site"."days_esignature_to_siv" >= 0 THEN "o_custom_Site"."days_esignature_to_siv" END)
+  unit: days
+  format: ',.0f'
+  desiredDirection: NONE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+- id: site_esignature_to_siv_p90
+  displayName: 'Site: eSignature done → SIV, P90'
+  shortDisplayName: ''
+  description: 90% of on-time sites have at most this many days of margin before SIV.
+  pql: |-
+    QUANTILE(CASE WHEN "o_custom_Site"."days_esignature_to_siv" >= 0 THEN "o_custom_Site"."days_esignature_to_siv" END, 0.9)
+  unit: days
+  format: ',.0f'
+  desiredDirection: NONE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+- id: site_esignature_to_siv_late_median
+  displayName: 'Site: eSignature done after SIV, median days'
+  shortDisplayName: ''
+  description: 'For late sites only: median days after SIV that ''Task: Last eSignature completed'' happened.'
+  pql: |-
+    MEDIAN(CASE WHEN "o_custom_Site"."days_esignature_to_siv" < 0 THEN -"o_custom_Site"."days_esignature_to_siv" END)
+  unit: days
+  format: ',.0f'
+  desiredDirection: DECREASE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+- id: site_esignature_to_siv_late_p90
+  displayName: 'Site: eSignature done after SIV, P90 days'
+  shortDisplayName: ''
+  description: 'For late sites only: 90% were done within this many days after SIV.'
+  pql: |-
+    QUANTILE(CASE WHEN "o_custom_Site"."days_esignature_to_siv" < 0 THEN -"o_custom_Site"."days_esignature_to_siv" END, 0.9)
+  unit: days
+  format: ',.0f'
+  desiredDirection: DECREASE
+  breakdowns: []
+  aggregations: []
+  parameters: []
+  targets: []
+  type: KPI
+  isOverridable: true
+filters:
+- id: site_has_training_to_siv
+  displayName: 'Site: has Training done and SIV'
+  description: 'Sites where both ''Task: Last Training completed'' and ''Initiation Visit'' are recorded.'
+  pql: |-
+    FILTER "o_custom_Site"."days_training_to_siv" IS NOT NULL
+  type: FILTER
+- id: site_has_training_to_green_light
+  displayName: 'Site: has Training done and Green Light'
+  description: 'Sites where both ''Task: Last Training completed'' and ''Green Light'' are recorded.'
+  pql: |-
+    FILTER "o_custom_Site"."days_training_to_green_light" IS NOT NULL
+  type: FILTER
+- id: site_has_esignature_to_siv
+  displayName: 'Site: has eSignature done and SIV'
+  description: 'Sites where both ''Task: Last eSignature completed'' and ''Initiation Visit'' are recorded.'
+  pql: |-
+    FILTER "o_custom_Site"."days_esignature_to_siv" IS NOT NULL
+  type: FILTER
