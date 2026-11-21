@@ -1,0 +1,201 @@
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { OrthographicCamera, Vector3 } from 'three';
+import { PixelPass, type DebugWindow } from './PixelPass';
+import { Stage } from './Stage';
+import { spring, useSpringPose, type Pose } from './motion';
+import { TIMING, type StoryStep, type Topic } from './types';
+
+type Phase = 'idle' | 'move' | 'exit' | 'enter';
+
+export function Presentation({ topic }: { topic: Topic }) {
+  const [index, setIndex] = useState(0);
+  const [phase, setPhase] = useState<Phase>('enter');
+  const [paused, setPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const frame = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const leader = useRef<SVGLineElement>(null);
+  const dot = useRef<SVGCircleElement>(null);
+  const anchor = useRef(new Vector3());
+  const tracking = useRef(new Vector3());
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const busy = useRef(true);
+  const [width, setWidth] = useState(1280);
+  const step = topic.steps[index];
+  const copy = topic.content.steps[step.id];
+  const locked = phase !== 'idle';
+
+  if (!copy) throw new Error(`Missing text for step "${step.id}" in the topic's content.json.`);
+
+  useEffect(() => {
+    document.title = topic.content.title;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    if (frame.current) observer.observe(frame.current);
+    return () => observer.disconnect();
+  }, [topic]);
+
+  useEffect(() => {
+    const query = matchMedia('(prefers-reduced-motion: reduce)');
+    const change = () => setReducedMotion(query.matches);
+    query.addEventListener('change', change);
+    return () => query.removeEventListener('change', change);
+  }, []);
+
+  const unlock = useCallback(() => { busy.current = false; setPhase('idle'); }, []);
+  useEffect(() => {
+    if (reducedMotion) unlock();
+    else timer.current = setTimeout(unlock, TIMING.enter);
+    return () => clearTimeout(timer.current);
+  }, [reducedMotion, unlock]);
+
+  const go = useCallback((next: number) => {
+    if (busy.current || next === index || next < 0 || next >= topic.steps.length) return;
+    busy.current = true;
+    clearTimeout(timer.current);
+    if (reducedMotion) { setIndex(next); unlock(); return; }
+    if (topic.steps[next].section === step.section) {
+      setIndex(next);
+      setPhase('move');
+      timer.current = setTimeout(unlock, TIMING.move);
+    } else {
+      setPhase('exit');
+      timer.current = setTimeout(() => {
+        tracking.current.set(0, 0, 0);
+        setIndex(next);
+        setPhase('enter');
+        timer.current = setTimeout(unlock, TIMING.enter);
+      }, TIMING.exit);
+    }
+  }, [index, reducedMotion, step.section, topic.steps, unlock]);
+
+  const fullscreen = useCallback(() => {
+    const action = document.fullscreenElement ? document.exitFullscreen() : frame.current?.requestFullscreen();
+    action?.catch(() => { /* Fullscreen may be unavailable in an embedded preview. */ });
+  }, []);
+
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      const element = event.target as HTMLElement;
+      if (element.matches('input, textarea, select') || element.isContentEditable || event.altKey || event.metaKey || event.ctrlKey) return;
+      if (event.code === 'Space' && element.tagName === 'BUTTON') return;
+      if (['ArrowRight', 'PageDown', 'Space'].includes(event.code)) { event.preventDefault(); go(index + 1); }
+      if (['ArrowLeft', 'PageUp'].includes(event.code)) { event.preventDefault(); go(index - 1); }
+      if (event.code === 'KeyF') fullscreen();
+      if (event.code === 'KeyP') setPaused(value => !value);
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [fullscreen, go, index]);
+
+  return <main className="presentation" ref={frame} data-step={step.id} data-section={step.section} data-phase={phase}>
+    <div className="scene-layer">
+      <CanvasBoundary>
+        <Canvas orthographic shadows dpr={Math.min(1, 960 / width)} camera={{ position: [5, 4, 8], zoom: 90, near: 0.1, far: 180 }} gl={{ antialias: false, powerPreference: 'high-performance' }} onCreated={({ gl, scene, camera }) => {
+          if (!new URLSearchParams(location.search).has('debug')) return;
+          (window as DebugWindow).__presentation = { snapshot: () => {
+            const sections: string[] = [];
+            const parts: string[] = [];
+            let meshes = 0;
+            scene.traverse(object => {
+              if (object.name.startsWith('section:')) sections.push(object.name);
+              if (object.name.startsWith('part:')) parts.push(object.name.slice(5));
+              if ('isMesh' in object) meshes++;
+            });
+            return { sections, parts, meshes, camera: camera.position.toArray(), geometries: gl.info.memory.geometries, textures: gl.info.memory.textures };
+          } };
+        }}>
+          <Stage tracking={tracking.current} />
+          <Section key={step.section} topic={topic} step={step} exiting={phase === 'exit'} running={!paused && !reducedMotion} reducedMotion={reducedMotion} anchor={anchor.current} tracking={tracking.current} />
+          <CameraRig step={step} tracking={tracking.current} snap={reducedMotion} />
+          <ProjectPanel anchor={anchor.current} panel={panel} leader={leader} dot={dot} />
+          <PixelPass />
+        </Canvas>
+      </CanvasBoundary>
+    </div>
+
+    <header className="masthead">
+      <a className="wordmark" href="#" onClick={event => { event.preventDefault(); go(0); }} aria-label="Return to the first step"><span className="pixel-mark">▦</span> FIELDNOTES<span className="edition"> / 8-BIT</span></a>
+      <span className="presentation-subtitle">{topic.content.subtitle}</span>
+      <div className="header-actions">
+        <button onClick={() => setPaused(value => !value)} className="utility-button" aria-label={paused ? 'Resume animation' : 'Pause animation'} aria-pressed={paused}>{paused ? '▶' : 'Ⅱ'}</button>
+        <button onClick={fullscreen} className="utility-button fullscreen-button" aria-label="Toggle fullscreen">⛶</button>
+      </div>
+    </header>
+
+    <div className="scene-caption"><span className="live-dot" />{step.label.toUpperCase()}<span className="caption-rule" /></div>
+    <svg className="leader-layer" aria-hidden="true"><line ref={leader} /><circle ref={dot} r="3" /></svg>
+    <article ref={panel} className={`content-panel ${phase === 'exit' || phase === 'enter' ? 'panel-hidden' : ''}`} aria-live="polite" aria-atomic="true">
+      <p className="eyebrow">{copy.eyebrow}</p>
+      <h1>{copy.title}</h1>
+      <p className="explanation">{copy.body}</p>
+      {copy.note && <p className="panel-note"><span />{copy.note}</p>}
+    </article>
+
+    <footer className="presenter-bar">
+      <div className="step-readout"><span className="step-number">{String(index + 1).padStart(2, '0')}</span><div><span className="step-label">{step.label}</span><span className="step-total">OF {String(topic.steps.length).padStart(2, '0')} STEPS</span></div></div>
+      <nav className="step-track" aria-label="Presentation steps">{topic.steps.map((item, i) => <button key={item.id} onClick={() => go(i)} disabled={locked} aria-label={`Go to ${item.label}`} aria-current={index === i ? 'step' : undefined}><span /></button>)}</nav>
+      <div className="navigation"><span className="key-hint">{locked ? 'TRANSITIONING' : 'USE ← →'}</span><button className="previous" onClick={() => go(index - 1)} disabled={locked || index === 0} aria-label="Previous step">←</button><button className="next" onClick={() => go(index + 1)} disabled={locked || index === topic.steps.length - 1} aria-label="Next step">Next <span>→</span></button></div>
+    </footer>
+  </main>;
+}
+
+function Section({ topic, step, exiting, running, reducedMotion, anchor, tracking }: { topic: Topic; step: StoryStep; exiting: boolean; running: boolean; reducedMotion: boolean; anchor: Vector3; tracking: Vector3 }) {
+  const pose: Pose = exiting ? { position: [0, 4.2, 0], rotation: [0, 0, -0.3], scale: [0.1, 1.8, 0.1] } : { position: [0, 0, 0] };
+  const ref = useSpringPose(pose, { initial: { position: [0, -3.5, 0], rotation: [0, 0, 0.22], scale: [1.8, 0.08, 1.8] }, damping: 15, snap: reducedMotion });
+  const Scene = topic.Scene;
+  return <group ref={ref} name={`section:${step.section}`}><Scene step={step} running={running} reducedMotion={reducedMotion} anchor={anchor} tracking={tracking} /></group>;
+}
+
+function CameraRig({ step, tracking, snap }: { step: StoryStep; tracking: Vector3; snap: boolean }) {
+  const values = useRef<number[]>([...step.camera.position, ...step.camera.target, 100]);
+  const velocities = useRef<number[]>(Array(7).fill(0));
+  const look = useRef(new Vector3());
+  const goals = [...step.camera.position, ...step.camera.target, 100];
+  useFrame(({ camera, size }, dt) => {
+    goals[6] = size.width / step.camera.span;
+    for (let i = 0; i < 7; i++) {
+      if (snap) { values.current[i] = goals[i]; velocities.current[i] = 0; }
+      else [values.current[i], velocities.current[i]] = spring(values.current[i], velocities.current[i], goals[i], dt, 150, 25);
+    }
+    const v = values.current;
+    camera.position.set(v[0] + tracking.x, v[1] + tracking.y, v[2] + tracking.z);
+    camera.lookAt(look.current.set(v[3] + tracking.x, v[4] + tracking.y, v[5] + tracking.z));
+    (camera as OrthographicCamera).zoom = v[6];
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  });
+  return null;
+}
+
+function ProjectPanel({ anchor, panel, leader, dot }: { anchor: Vector3; panel: RefObject<HTMLElement | null>; leader: RefObject<SVGLineElement | null>; dot: RefObject<SVGCircleElement | null> }) {
+  const projected = useRef(new Vector3());
+  useFrame(({ camera, size }) => {
+    if (!panel.current) return;
+    projected.current.copy(anchor).project(camera);
+    const x = (projected.current.x + 1) * size.width / 2;
+    const y = (1 - projected.current.y) * size.height / 2;
+    const w = panel.current.offsetWidth;
+    const h = panel.current.offsetHeight;
+    // Reserve room beside the model, while the anchor still controls proximity
+    // and vertical placement. The leader preserves the spatial connection.
+    const left = Math.max(28, Math.min(size.width - w - 32, Math.max(size.width * 0.67, x + 105)));
+    const top = Math.max(115, Math.min(size.height - h - 112, y - h / 2));
+    panel.current.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
+    const endX = x > left + w / 2 ? left + w : left;
+    const attrs = { x1: x, y1: y, x2: endX, y2: top + h / 2 };
+    for (const [key, value] of Object.entries(attrs)) leader.current?.setAttribute(key, value.toFixed(1));
+    dot.current?.setAttribute('cx', x.toFixed(1));
+    dot.current?.setAttribute('cy', y.toFixed(1));
+  });
+  return null;
+}
+
+class CanvasBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (this.state.failed) return <div className="canvas-error">The 3D scene could not start. Open this presentation in a browser with WebGL enabled.</div>;
+    return this.props.children;
+  }
+}

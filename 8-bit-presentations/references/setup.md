@@ -1,0 +1,55 @@
+# Project setup and authoring
+
+## Start a new presentation
+
+Copy `assets/starter/` into the chosen project directory, excluding `node_modules/` and `dist/` if working from a development checkout. Then run:
+
+```sh
+npm install
+npm run dev
+```
+
+The starter uses React 19, Three.js, React Three Fiber 9, TypeScript, and Vite. Pixel rendering and springs are included; Drei and a physics engine are not required. Add a dependency only when a concrete feature needs it.
+
+`npm run build` checks TypeScript and produces static HTML, CSS, and JavaScript in `dist/`. Use `npm run preview` to view that build over HTTP. The generated presentation has no server-side application requirement.
+
+## Replace the topic
+
+The extension point is `src/topic/`:
+
+- `content.json`: presentation title, subtitle, and basic text keyed by step ID. A topic can add a simple component selection list.
+- `index.tsx`: exports a `Topic` with `content`, authored `steps`, and a `Scene` component. Code owns section IDs, camera shots, component states, and narrative logic.
+- Additional topic files: custom geometry and mechanism behaviour as needed.
+
+Each story step provides an ID, section, presenter label, camera position/target/world span, and a default world-space content anchor. Match every step ID to its wording in JSON. `span` is the visible horizontal width in world units; the camera rig converts it to zoom for the display size.
+
+`SceneProps` supplies the current step, whether ambient motion is running, reduced-motion preference, and two mutable vectors:
+
+- `anchor`: update to the relevant part's world position for the floating panel. For moving parts, transform a local point with the group's `localToWorld`.
+- `tracking`: camera translation for a travelling subject; keep it zero for a stationary topic. The camera springs its authored offset and adds this translation directly.
+
+Use `@core/parts/...` and `@core/presentation/...` to import shared code from topic modules. The same imports work in a copied starter and the repository's bicycle example.
+
+## Runtime responsibilities
+
+`Presentation.tsx` owns navigation, finite transition locks, mounting the active section, and full-resolution HTML. `motion.ts` supplies spring interpolation and staged attachment motion. `PixelPass.tsx` renders the 3D scene into a small buffer and applies ordered dithering. `Stage.tsx` keeps the shared surroundings alive. `styles.css` styles the HTML layer.
+
+Within the same section, changing steps preserves the topic instance and moves it toward its authored state. At a section boundary, the outgoing instance exits and unmounts before the incoming instance mounts. Going back restores the earlier authored state; it does not replay a history of incremental mutations.
+
+Controls: Right/Space/Page Down advance, Left/Page Up go back, F toggles fullscreen, P pauses ongoing animation. Progress marks allow direct step selection. Navigation locks apply only to finite transitions.
+
+## Work in this skill repository
+
+From the skill root:
+
+```sh
+npm install
+npm run dev          # bicycle, default Vite port
+npm run dev:starter  # topic-independent starter
+npm run build        # type-check and build both
+npm test             # browser checks for both
+```
+
+The bicycle's Vite config reuses the starter and replaces `@topic` with `examples/bicycle/topic`. It adds no bicycle logic to the presentation engine.
+
+Browser checks use installed Chromium where available. Set `PRESENTATION_CHROMIUM_PATH` for a custom browser, or install Playwright Chromium with `npx playwright install chromium`. Add `?debug` to a development URL to expose read-only scene/resource statistics as `window.__presentation`; these are not shown in the presentation UI.

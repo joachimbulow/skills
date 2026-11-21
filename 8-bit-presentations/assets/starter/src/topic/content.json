@@ -1,0 +1,9 @@
+{
+  "title": "A simple coupling · 8-bit presentation",
+  "subtitle": "A SIMPLE COUPLING / STARTER",
+  "steps": {
+    "overview": { "eyebrow": "01 / The whole mechanism", "title": "Motion, connected.", "body": "A shaft transfers rotation into a toothed wheel. Separate the parts to see how the connection works.", "note": "Advance at your own pace." },
+    "explode": { "eyebrow": "02 / Separate to explain", "title": "Make room for the detail.", "body": "An exploded view preserves the relationship between parts while revealing the connection hidden inside.", "note": "Each object has a deliberate place." },
+    "assemble": { "eyebrow": "03 / Put it to work", "title": "Aligned. Connected. Turning.", "body": "The shaft returns along its attachment axis. Once connected, the wheel turns with it.", "note": "Edit this wording in content.json." }
+  }
+}

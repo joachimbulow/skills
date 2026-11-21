@@ -1,0 +1,9 @@
+{
+  "extends": "./assets/starter/tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": { "@topic": ["./examples/bicycle/topic"], "@core/*": ["./assets/starter/src/*"] },
+    "types": ["vite/client", "node"]
+  },
+  "include": ["assets/starter/src", "examples/bicycle", "tests", "playwright.config.ts"]
+}
