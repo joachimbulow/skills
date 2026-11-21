@@ -7,6 +7,7 @@ import { spring, useSpringPose, type Pose } from './motion';
 import { TIMING, type StoryStep, type Topic } from './types';
 
 type Phase = 'idle' | 'move' | 'exit' | 'enter';
+type AmbientState = { time: number; weight: number };
 
 export function Presentation({ topic }: { topic: Topic }) {
   const [index, setIndex] = useState(0);
@@ -19,6 +20,7 @@ export function Presentation({ topic }: { topic: Topic }) {
   const dot = useRef<SVGCircleElement>(null);
   const anchor = useRef(new Vector3());
   const tracking = useRef(new Vector3());
+  const ambient = useRef<AmbientState>({ time: 0, weight: 0 });
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const busy = useRef(true);
   const [width, setWidth] = useState(1280);
@@ -102,12 +104,13 @@ export function Presentation({ topic }: { topic: Topic }) {
               if (object.name.startsWith('part:')) parts.push(object.name.slice(5));
               if ('isMesh' in object) meshes++;
             });
-            return { sections, parts, meshes, camera: camera.position.toArray(), geometries: gl.info.memory.geometries, textures: gl.info.memory.textures };
+            const motion = scene.getObjectByName('ambient-motion');
+            return { sections, parts, meshes, camera: camera.position.toArray(), subjectRotation: motion ? [motion.rotation.x, motion.rotation.y, motion.rotation.z] : [0, 0, 0], geometries: gl.info.memory.geometries, textures: gl.info.memory.textures };
           } };
         }}>
           <Stage tracking={tracking.current} />
-          <Section key={step.section} topic={topic} step={step} exiting={phase === 'exit'} running={!paused && !reducedMotion} reducedMotion={reducedMotion} anchor={anchor.current} tracking={tracking.current} />
-          <CameraRig step={step} tracking={tracking.current} snap={reducedMotion} />
+          <Section key={step.section} topic={topic} step={step} exiting={phase === 'exit'} idle={phase === 'idle'} ambient={ambient} running={!paused && !reducedMotion} reducedMotion={reducedMotion} anchor={anchor.current} tracking={tracking.current} />
+          <CameraRig step={step} tracking={tracking.current} ambient={ambient} snap={reducedMotion} />
           <ProjectPanel anchor={anchor.current} panel={panel} leader={leader} dot={dot} />
           <PixelPass />
         </Canvas>
@@ -140,14 +143,39 @@ export function Presentation({ topic }: { topic: Topic }) {
   </main>;
 }
 
-function Section({ topic, step, exiting, running, reducedMotion, anchor, tracking }: { topic: Topic; step: StoryStep; exiting: boolean; running: boolean; reducedMotion: boolean; anchor: Vector3; tracking: Vector3 }) {
+function Section({ topic, step, exiting, idle, ambient, running, reducedMotion, anchor, tracking }: { topic: Topic; step: StoryStep; exiting: boolean; idle: boolean; ambient: RefObject<AmbientState>; running: boolean; reducedMotion: boolean; anchor: Vector3; tracking: Vector3 }) {
   const pose: Pose = exiting ? { position: [0, 4.2, 0], rotation: [0, 0, -0.3], scale: [0.1, 1.8, 0.1] } : { position: [0, 0, 0] };
   const ref = useSpringPose(pose, { initial: { position: [0, -3.5, 0], rotation: [0, 0, 0.22], scale: [1.8, 0.08, 1.8] }, damping: 15, snap: reducedMotion });
   const Scene = topic.Scene;
-  return <group ref={ref} name={`section:${step.section}`}><Scene step={step} running={running} reducedMotion={reducedMotion} anchor={anchor} tracking={tracking} /></group>;
+  return <group ref={ref} name={`section:${step.section}`}>
+    <AmbientMotion state={ambient} idle={idle} running={running} reducedMotion={reducedMotion} tracking={tracking}>
+      <Scene step={step} running={running} reducedMotion={reducedMotion} anchor={anchor} tracking={tracking} />
+    </AmbientMotion>
+  </group>;
 }
 
-function CameraRig({ step, tracking, snap }: { step: StoryStep; tracking: Vector3; snap: boolean }) {
+function AmbientMotion({ state, idle, running, reducedMotion, tracking, children }: { state: RefObject<AmbientState>; idle: boolean; running: boolean; reducedMotion: boolean; tracking: Vector3; children: ReactNode }) {
+  const rig = useRef<import('three').Group>(null);
+  useFrame((_, rawDt) => {
+    const dt = Math.min(rawDt, 0.05);
+    const motion = state.current;
+    if (reducedMotion) { motion.time = 0; motion.weight = 0; }
+    else if (running) {
+      if (idle) motion.time += dt;
+      motion.weight += ((idle ? 1 : 0) - motion.weight) * (1 - Math.exp(-5 * dt));
+    }
+    if (!rig.current) return;
+    // A travelling subject already has meaningful motion. Stationary objects
+    // sway as a single rig, preserving every attachment and relative position.
+    const weight = tracking.lengthSq() > 0 ? 0 : motion.weight;
+    const t = motion.time;
+    rig.current.rotation.set(Math.sin(t * 0.37) * 0.003 * weight, Math.sin(t * 0.29) * 0.008 * weight, Math.sin(t * 0.23) * 0.002 * weight);
+    rig.current.updateMatrixWorld(true);
+  }, -3);
+  return <group ref={rig} name="ambient-motion">{children}</group>;
+}
+
+function CameraRig({ step, tracking, ambient, snap }: { step: StoryStep; tracking: Vector3; ambient: RefObject<AmbientState>; snap: boolean }) {
   const values = useRef<number[]>([...step.camera.position, ...step.camera.target, 100]);
   const velocities = useRef<number[]>(Array(7).fill(0));
   const look = useRef(new Vector3());
@@ -159,9 +187,17 @@ function CameraRig({ step, tracking, snap }: { step: StoryStep; tracking: Vector
       else [values.current[i], velocities.current[i]] = spring(values.current[i], velocities.current[i], goals[i], dt, 150, 25);
     }
     const v = values.current;
-    camera.position.set(v[0] + tracking.x, v[1] + tracking.y, v[2] + tracking.z);
+    const { time, weight } = ambient.current;
+    const yaw = Math.sin(time * 0.19) * 0.012 * weight;
+    const dx = v[0] - v[3];
+    const dz = v[2] - v[5];
+    camera.position.set(
+      v[3] + dx * Math.cos(yaw) + dz * Math.sin(yaw) + tracking.x,
+      v[1] + Math.sin(time * 0.27) * 0.018 * weight + tracking.y,
+      v[5] - dx * Math.sin(yaw) + dz * Math.cos(yaw) + tracking.z,
+    );
     camera.lookAt(look.current.set(v[3] + tracking.x, v[4] + tracking.y, v[5] + tracking.z));
-    (camera as OrthographicCamera).zoom = v[6];
+    (camera as OrthographicCamera).zoom = v[6] * (1 + Math.sin(time * 0.23) * 0.003 * weight);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   });

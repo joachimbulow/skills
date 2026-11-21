@@ -26,9 +26,23 @@ Update a mechanism's driver before dependent frame callbacks. Negative `useFrame
 
 When going backward, derive the visible state from the requested story step. Keep context items, assembly progress, component visibility, and camera shots coherent without relying on previous clicks.
 
+## Quiet movement during narration
+
+A held explanation can feel alive without losing its composition. The starter shares one ambient clock between a gentle camera drift and a small sway of the stationary subject. It advances during narration, freezes when animation is paused, and smoothly reduces its strength during authored transitions. Reduced motion clears the offsets entirely.
+
+Use slow rhythms rather than jitter: the reference camera orbits by at most about 0.7°, rises/falls by 0.018 world units, and varies zoom by 0.3%, over cycles of roughly 23–33 seconds. The subject sways by less than 0.5° as a single rig. These are initial tuning values in code, not requirements for every topic. Keep connected parts aligned; independent bobbing would obscure their connections. The travelling demonstration uses camera drift without adding subject sway to its rolling motion.
+
+Update the ambient rig before computing world-space content anchors. Project the panels afterward so their leaders stay attached as the view moves, while typography retains its screen size. Verify motion bounds, pause/resume, and reduced motion in a browser; review a held shot for several seconds to judge the impression.
+
 ## Camera choreography
 
 Use orthographic views by default for exploded objects and comparisons. Define a small set of authored positions, targets, and world spans in code. Combine a pan, modest orbit, and change of framing when each reveals useful detail; give the camera a stable destination for narration.
+
+Choose the framing from the step's learning point. Establish the whole in an overview, then make a part or connection the subject of a close-up. Pan toward that subject as the view tightens. Use a wider shot only when the explanation needs a comparison, movement across the system, or surrounding context. For a repeated assembly such as wheels, one representative component can explain its detail more clearly than a distant view of all of them.
+
+`focusView(focus, offset, span)` in `framing.ts` builds an upright orthographic shot from a meaningful world-space point, a viewing direction/distance, and the desired visible width. It reserves space for the right-hand panel by placing the focal point at 32% of the frame width by default. Its pan scales with the shot's span, keeping close-ups from being pushed offscreen by a fixed world-space offset. Keep the offset's horizontal component nonzero for an upright shot. Adjust the framing for the actual geometry and content instead of treating this helper as automatic shot selection.
+
+Choose enough zoom for bearing surfaces, spokes, teeth, rails, layers, or other relevant detail to be recognisable. Crop unrelated context when helpful, and retain the attachment point or neighbouring part that makes the explanation understandable. Review each settled shot and its transition; large camera moves must still leave the important insertion or connection visible.
 
 Keep the relevant connection visible as the part moves. Avoid flying through the model or crossing a joint with a panel. Cutaways, exploded views, and inside views should retain enough of the outside to orient the audience.
 

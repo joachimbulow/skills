@@ -21,11 +21,15 @@ For project setup and the starter's extension points, read [references/setup.md]
 
 Maintain one Canvas and a persistent stage: background, lighting, and shared surroundings. Keep spatial relationships consistent within a section so camera pans, orbits, and zooms reveal an understandable place.
 
+Author framing around the point being explained. Use wider views to establish the whole or compare relationships, then pan and zoom into the relevant part, joint, internal structure, or flow. Make that detail large enough to inspect while keeping only the context needed to understand it. Do not reuse a whole-object shot for every explanation; return to a wider view when the story needs it.
+
 For individual explanations, show the active part and already assembled context that helps explain it. Keep upcoming, unattached parts off the stage until their turn; unmount them rather than parking them nearby. A whole-object or exploded overview can deliberately show the relevant parts together to explain their relationships.
 
 When a section finishes, elastically jump its content out, unmount it, then jump the next section's content in. Keep the stage alive throughout. Allow cartoon squash, stretch, overshoot, and rotation during these transitions. This is a visible change of subject and a lifecycle boundary for performance.
 
 Give components meaningful detail and motion. Expose the joints, layers, connections, moving subparts, or flows that explain the topic. A scene of static placeholder boxes with a moving camera is insufficient.
+
+Keep held explanations subtly alive: use a very slow, small camera orbit with slight framing drift, and a restrained sway of stationary presentation objects as one rig. Preserve attachment relationships and readable panel size. Ease this ambient movement down during authored transitions; freeze it when animation is paused, and disable it for reduced motion. Travelling or actively working subjects already have meaningful movement, so tune decorative motion to suit the explanation.
 
 Use scripted, reversible states and damped springs for natural acceleration and settling. When teaching mechanics, respect attachment axes, pivot locations, and linked motion. Use a physics engine when gravity, contacts, or dynamics actually need simulation. Do not describe scripted motion as a physical simulation.
 

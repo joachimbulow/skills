@@ -23,6 +23,8 @@ The extension point is `src/topic/`:
 
 Each story step provides an ID, section, presenter label, camera position/target/world span, and a default world-space content anchor. Match every step ID to its wording in JSON. `span` is the visible horizontal width in world units; the camera rig converts it to zoom for the display size.
 
+Use `focusView` from `@core/presentation/framing` to compose an upright orthographic shot around the relevant detail while reserving space beside it for text. Camera focus, offset, and span stay in code. Use close-ups for individual explanations and wider views for relationships; the helper calculates composition, not the story's choice of subject.
+
 `SceneProps` supplies the current step, whether ambient motion is running, reduced-motion preference, and two mutable vectors:
 
 - `anchor`: update to the relevant part's world position for the floating panel. For moving parts, transform a local point with the group's `localToWorld`.
@@ -33,6 +35,8 @@ Use `@core/parts/...` and `@core/presentation/...` to import shared code from to
 ## Runtime responsibilities
 
 `Presentation.tsx` owns navigation, finite transition locks, mounting the active section, and full-resolution HTML. `motion.ts` supplies spring interpolation and staged attachment motion. `PixelPass.tsx` renders the 3D scene into a small buffer and applies ordered dithering. `Stage.tsx` keeps the shared surroundings alive. `styles.css` styles the HTML layer.
+
+The presentation's ambient rig adds restrained shared sway and camera drift during held steps. Its amplitudes and rhythms live in `Presentation.tsx`; text and basic component selection remain in JSON. Pausing animation freezes the ambient clock, and reduced motion resets its offsets.
 
 Within the same section, changing steps preserves the topic instance and moves it toward its authored state. At a section boundary, the outgoing instance exits and unmounts before the incoming instance mounts. Going back restores the earlier authored state; it does not replay a history of incremental mutations.
 

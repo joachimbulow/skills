@@ -4,6 +4,7 @@ import { Group } from 'three';
 import { Gear } from '../parts/Gear';
 import { Rod } from '../parts/Rod';
 import { useSpringPose } from '../presentation/motion';
+import { focusView } from '../presentation/framing';
 import type { SceneProps, Topic } from '../presentation/types';
 import content from './content.json';
 
@@ -35,9 +36,9 @@ function Coupling({ step, running, reducedMotion, anchor, tracking }: SceneProps
 export const topic: Topic = {
   content,
   steps: [
-    { id: 'overview', label: 'The whole mechanism', section: 'coupling', camera: { position: [4, 3.8, 8], target: [0, 1.2, 0], span: 10 }, anchor: [0, 1.7, 0] },
-    { id: 'explode', label: 'Exploded view', section: 'coupling', camera: { position: [3, 4, 8], target: [0, 1.3, 0], span: 11 }, anchor: [0, 1.7, 0] },
-    { id: 'assemble', label: 'Working connection', section: 'coupling', camera: { position: [2, 2.8, 8], target: [0, 1.2, 0], span: 9 }, anchor: [0, 1.7, 0] },
+    { id: 'overview', label: 'The whole mechanism', section: 'coupling', camera: focusView([-1.2, 1.5, -0.65], [4, 2.5, 8], 8.5), anchor: [0, 1.7, 0] },
+    { id: 'explode', label: 'Exploded view', section: 'coupling', camera: focusView([-1.2, 1.5, -1], [4.5, 2.5, 8], 11), anchor: [0, 1.7, 0] },
+    { id: 'assemble', label: 'Working connection', section: 'coupling', camera: focusView([-1.2, 1.7, 0], [2.4, 1.6, 7], 5.5), anchor: [0, 1.7, 0] },
   ],
   Scene: Coupling,
 };

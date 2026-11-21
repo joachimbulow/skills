@@ -54,7 +54,7 @@ export function PixelPass() {
 
 export type DebugWindow = Window & {
   __presentation?: {
-    snapshot: () => { sections: string[]; parts: string[]; meshes: number; camera: number[]; geometries: number; textures: number };
+    snapshot: () => { sections: string[]; parts: string[]; meshes: number; camera: number[]; subjectRotation: number[]; geometries: number; textures: number };
     render?: { calls: number; triangles: number; width: number; height: number };
   };
 };

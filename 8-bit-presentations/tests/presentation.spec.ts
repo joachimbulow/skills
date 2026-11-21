@@ -37,7 +37,7 @@ test('the whole story works, locks repeated input, and restores earlier steps', 
     await expect(page.locator('main')).toHaveAttribute('data-step', id);
     const partIndex = parts.indexOf(id);
     expect((await snapshot(page)).parts).toEqual(partIndex < 0 ? parts : parts.slice(0, partIndex + 1));
-    if (['steering', 'drivetrain', 'ride'].includes(id)) await page.screenshot({ path: `test-results/bicycle-${id}.png` });
+    await page.screenshot({ path: `test-results/bicycle-${id}.png` });
   }
   const onRoad = await snapshot(page);
   expect(onRoad.sections).toEqual(['section:ride']);
@@ -123,6 +123,44 @@ test('reduced motion retains the full story and pauses all travelling motion', a
   await page.keyboard.press('ArrowLeft');
   await settled(page);
   await expect(page.locator('main')).toHaveAttribute('data-step', 'ready');
+});
+
+test('held scenes move subtly, freeze on pause, and respect reduced motion', async ({ page }) => {
+  await page.goto('/?debug');
+  await settled(page);
+  await page.getByRole('button', { name: 'Go to The frame', exact: true }).click();
+  await settled(page);
+  await page.waitForTimeout(600);
+  const before = await snapshot(page);
+  await page.waitForTimeout(1500);
+  const alive = await snapshot(page);
+  const cameraTravel = Math.hypot(...alive.camera.map((value: number, i: number) => value - before.camera[i]));
+  expect(cameraTravel).toBeGreaterThan(0.005);
+  expect(cameraTravel).toBeLessThan(0.3);
+  expect(Math.max(...alive.subjectRotation.map(Math.abs))).toBeLessThan(0.015);
+  expect(alive.subjectRotation).not.toEqual(before.subjectRotation);
+  expect(alive.parts).toEqual(['frame']);
+  await page.screenshot({ path: 'test-results/bicycle-idle-motion.png' });
+
+  await page.getByRole('button', { name: 'Pause animation', exact: true }).click();
+  const paused = await snapshot(page);
+  await page.waitForTimeout(600);
+  const still = await snapshot(page);
+  expect(still.camera).toEqual(paused.camera);
+  expect(still.subjectRotation).toEqual(paused.subjectRotation);
+
+  await page.keyboard.press('ArrowRight');
+  await settled(page);
+  await expect(page.locator('main')).toHaveAttribute('data-step', 'steering');
+  await page.getByRole('button', { name: 'Resume animation', exact: true }).click();
+  await page.waitForTimeout(800);
+  expect((await snapshot(page)).subjectRotation).not.toEqual(still.subjectRotation);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(async () => (await snapshot(page)).subjectRotation).toEqual([0, 0, 0]);
+  const reduced = await snapshot(page);
+  await page.waitForTimeout(400);
+  expect((await snapshot(page)).camera).toEqual(reduced.camera);
 });
 
 test('the bundled starter runs independently of the bicycle', async ({ page }) => {

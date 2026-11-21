@@ -17,6 +17,7 @@ The example is a validation case for the generic presentation patterns. Its five
 - Start with a complete, recognisable object before isolating parts.
 - Use a 960 × 540 render buffer as the starting point for this landscape example so hubs, spokes, and attachment points remain identifiable.
 - Keep waiting assemblies off the stage during individual explanations. For example, the steering step shows the frame and fork/handlebars, with wheels, drivetrain, and saddle absent.
+- Tighten framing for each learning point: the steering/head-tube joint, one wheel's hub and spokes, the two sprockets and chain, and the saddle/seatpost connection. The structure step frames the frame's triangles; the overview and ride use wider shots.
 - Maintain attachment paths between an exploded display pose and the assembled object.
 - Use small moving details to teach: headset rotation, wheel spokes/hubs, turning gears, and moving chain links.
 - Derive mechanism motion from a common driver. Here rear wheel angle follows distance travelled, crank angle follows the sprocket ratio, and chain phase follows the front sprocket's rim distance.
