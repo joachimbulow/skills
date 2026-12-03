@@ -1,21 +1,35 @@
 ---
 name: 8-bit-presentations
-description: Build presenter-controlled HTML presentations with pixel-rendered Three.js scenes, readable floating explanations, camera choreography, and animated mechanisms. Use for 8-bit visual explainers and presentations, including exploded views, cutaways, assembly, and working demonstrations.
+description: Plan and build 8-bit HTML presentations from rough topic notes through an interactive story workshop, visual vocabulary, and storyboard. Use for presenter-controlled Three.js explainers with readable floating content, camera choreography, and animated physical or abstract systems.
 ---
 
 # 8-bit presentations
 
-Build a presentation that explains a topic through a sequence of animated states. Use the bundled React + React Three Fiber starter for a new project; preserve an existing app's stack when adapting one.
+Turn rough material into a coherent explanation, then build it as a sequence of animated states. Use the bundled React + React Three Fiber starter for a new project; preserve an existing app's stack when adapting one. For a new topic, begin with the story workshop below. For an already agreed story or a targeted visual fix, continue from the relevant stage without repeating the interview.
 
 ## Author the explanation
 
-Identify the audience, relevant objects, and the relationship each step must reveal. Start from the whole when that helps orientation, focus or separate the relevant pieces, explain their connections, then demonstrate the working system. Adapt this pattern to the topic; the bicycle is one reference case.
+Accept a free-form brain dump, source material, and desired topics. Extract a working brief rather than requiring the user to complete a form. Identify the audience's starting knowledge, desired learning outcomes, presentation length, and boundaries. Preserve the user's decisions and make unresolved assumptions visible.
+
+Read [references/authoring.md](references/authoring.md) for the workshop, granularity levels, storyboard structure, and review checks. Default to one question at a time, offer a recommended answer with its tradeoff, and resolve the choice that most affects the next decision. If the user prefers short question rounds, bundle two or three closely related choices. Propose chapters, depth, and objects for the user to react to; do not make them design the presentation from a blank page. Reuse supplied answers instead of interviewing them again.
+
+Map concepts and their teaching prerequisites, including what the audience already knows. Give each chapter one assessable takeaway and an explicit depth: intuition, mechanism, or technical trace. For long stories, budget the scope and propose smaller sessions when the requested depth cannot fit. Name previews as previews; mentioning a future topic in an overview does not require explaining it there.
+
+Before modelling an abstract topic, propose a stable visual vocabulary. For each object, explain what it represents, what changes it can show, and what the metaphor could wrongly imply. Discuss the mappings that determine the story with the user. Physical assemblies and abstract systems both need meaningful visible connections, states, and operations; do not force every topic into the bicycle's assembly story.
+
+Create a storyboard of chapters → scenes → beats. Each beat names its learning point, prerequisites, active objects and necessary context, primary visible change, semantic focus, and draft explanation. Prefer one new idea and one teaching change per beat. Deliberate summaries and narration holds are valid; ambient movement does not substitute for an explanatory change.
+
+Show the storyboard and a small representative sequence for correction before extensive modelling. Resolve consequential choices about scope, depth, and representations while changes are cheap. Existing authorization to build remains valid; do not add ceremonial approvals or repeat decisions the user has already made. Keep the brief and storyboard current as the story changes.
 
 Default to landscape 16:9, an orthographic camera, and presenter-controlled navigation. A step runs its authored transition, then holds while the presenter speaks. Mechanisms and restrained ambient animation can continue during that hold. Keep transitions short and briefly lock navigation while they run; discard repeated input instead of queuing it.
 
-Keep basic wording and labels in `content.json`. A topic may also use a simple list of component IDs to select what to explain. Keep camera views, choreography, transforms, geometry, and the story implementation in code. Do not invent a JSON scene language or expose an animation configuration system unless requested.
+After the story is coherent, build a representative scene to establish visual detail, teaching motion, framing, and transitions, then extend it chapter by chapter. Reuse explanatory operations such as reveal, flow, compare, meter, compose, and handshake when their existing implementations fit. New models and bespoke behaviour still require code; a list of operation names is not an implemented component library.
+
+Keep wording, labels, and speaker notes in `content.json`. Its optional `outline` selects and orders existing chapter/step IDs; a topic may also use a simple component selection list. Camera shots, geometry, choreography, and each step's authored state remain in code. Do not invent a JSON scene language. At delivery, provide a clear edit map and distinguish changing the visit order from changing the meaning or prerequisites of a scene.
 
 For project setup and the starter's extension points, read [references/setup.md](references/setup.md).
+
+For a worked planning example spanning Bitcoin, Ethereum, rollups, stablecoins, payments, and agent identity, read [references/blockchain-story.md](references/blockchain-story.md). It illustrates the method, not a prescribed syllabus or an already built blockchain presentation.
 
 ## Keep the scene alive
 
@@ -43,7 +57,7 @@ Render content panels in HTML at full screen resolution. Anchor them beside the 
 
 ## Verify the presentation
 
-Before building, define observable success criteria for this topic. Check the whole story in a browser, including forward/backward navigation, input during transitions, final working motion, and floating text at the intended display sizes. Verify that upcoming parts stay absent during focused explanations, including after skipping steps or going backward. Watch transitions in motion; still screenshots cannot verify timing or weight.
+Before building, define observable success criteria for both teaching and runtime behaviour. Audit the storyboard for unmet prerequisites, overloaded beats, inconsistent representations, misleading metaphors, and missing teaching changes. Verify technical claims against appropriate sources, especially protocol/version-specific details. Check the whole story in a browser, including forward/backward navigation, input during transitions, final working motion, and floating text at the intended display sizes. Verify that upcoming parts stay absent during focused explanations, including after skipping steps or going backward. Watch transitions in motion; still screenshots cannot verify timing or weight.
 
 Measure the active scene and repeat section changes. Unmount inactive topic groups; opacity and `visible={false}` do not release their resources. Use instancing for repeated detail, cap pixel-buffer resolution, and update animation through refs in `useFrame`. Explicitly dispose resources the topic creates outside declarative R3F ownership.
 

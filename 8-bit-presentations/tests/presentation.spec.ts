@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 async function settled(page: Page) {
   await page.waitForFunction(() => Boolean((window as any).__presentation?.render));
@@ -172,5 +173,35 @@ test('the bundled starter runs independently of the bicycle', async ({ page }) =
   await page.keyboard.press('ArrowRight');
   await settled(page);
   await expect(page.getByRole('heading')).toHaveText('Aligned. Connected. Turning.');
+  expect((await snapshot(page)).sections).toEqual(['section:coupling']);
+});
+
+test('basic JSON edits change copy and chapter order without changing authored visuals', async ({ page }) => {
+  const content = JSON.parse(readFileSync('assets/starter/src/topic/content.json', 'utf8'));
+  content.outline = [
+    { id: 'operate', title: 'Start with output', steps: ['assemble'] },
+    { id: 'explore', title: 'Inspect the input', steps: ['overview'] },
+  ];
+  content.steps.assemble.title = 'Start with rotation.';
+  content.steps.assemble.label = 'The output';
+  content.steps.assemble.speakerNotes = 'Presenter-only detail.';
+  await page.route('**/src/topic/content.json*', route => route.fulfill({ contentType: 'application/javascript', body: `export default ${JSON.stringify(content)};` }));
+  await page.goto('http://127.0.0.1:4174/?debug');
+  await settled(page);
+  await expect(page.getByRole('heading')).toHaveText('Start with rotation.');
+  await expect(page.locator('main')).toHaveAttribute('data-step', 'assemble');
+  await expect(page.locator('.step-label')).toHaveText('The output');
+  await expect(page.getByRole('button', { name: 'Go to The output', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Chapter' })).toHaveValue('operate');
+  await expect(page.locator('.step-track button')).toHaveCount(1);
+  await expect(page.getByText('Presenter-only detail.', { exact: true })).toHaveCount(0);
+  await page.getByRole('combobox', { name: 'Chapter' }).selectOption('explore');
+  await settled(page);
+  await expect(page.locator('main')).toHaveAttribute('data-step', 'overview');
+  await expect(page.getByRole('heading')).toHaveText('Motion, connected.');
+  await expect(page.getByRole('button', { name: 'Next step', exact: true })).toBeDisabled();
+  await page.keyboard.press('ArrowLeft');
+  await settled(page);
+  await expect(page.locator('main')).toHaveAttribute('data-step', 'assemble');
   expect((await snapshot(page)).sections).toEqual(['section:coupling']);
 });

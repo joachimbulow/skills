@@ -3,14 +3,59 @@
   "subtitle": "HOW A BICYCLE COMES TOGETHER / REFERENCE 001",
   "parts": ["frame", "steering", "wheels", "drivetrain", "saddle"],
   "steps": {
-    "overview": { "eyebrow": "The complete picture", "title": "Five systems. One bicycle.", "body": "A bicycle turns a rider’s effort into motion. Let’s separate its main assemblies, then bring them together again.", "note": "A closer look, one part at a time." },
-    "explode": { "eyebrow": "Exploded view", "title": "Space to see how it fits.", "body": "The parts separate along their connections. Their positions keep the complete bicycle easy to recognise.", "note": "The frame is our reference point." },
-    "frame": { "eyebrow": "01 / Structure", "title": "Triangles carry the load.", "body": "The frame connects the wheels, steering, and rider. Its triangular structure resists changing shape under load.", "note": "Seat tube · top tube · down tube" },
-    "steering": { "eyebrow": "02 / Direction", "title": "A shared steering axis.", "body": "The handlebars and fork rotate together through bearings in the head tube. The front wheel follows that rotation.", "note": "The fork seats along the head-tube axis." },
-    "wheels": { "eyebrow": "03 / Rolling", "title": "Light, round, and tensioned.", "body": "Spokes connect each rim to its hub. The hubs fit between the frame and fork; the tyres meet the ground.", "note": "Each wheel seats along its axle." },
-    "drivetrain": { "eyebrow": "04 / Transmission", "title": "Your effort becomes rotation.", "body": "Pedals turn the front chainring. The moving chain drives the smaller rear sprocket, which turns the rear wheel.", "note": "Chain speed links the two sprockets." },
-    "saddle": { "eyebrow": "05 / Rider support", "title": "Support in the right place.", "body": "The seatpost slides into the frame’s seat tube. The saddle’s rails allow its position to be adjusted for the rider.", "note": "The clamp holds the chosen height." },
-    "ready": { "eyebrow": "All together", "title": "Connections make it work.", "body": "Structure, steering, wheels, drivetrain, and saddle now form a working whole. Watch the connected motion.", "note": "Next: leave the assembly stand." },
-    "ride": { "eyebrow": "In motion", "title": "From parts to a ride.", "body": "Pedalling drives the chain and rear wheel. Wheel rotation follows distance travelled as the camera tracks the bicycle.", "note": "One moving system, built from five assemblies." }
+    "overview": {
+      "eyebrow": "The complete picture",
+      "title": "Five systems. One bicycle.",
+      "body": "A bicycle turns a rider’s effort into motion. Let’s separate its main assemblies, then bring them together again.",
+      "note": "A closer look, one part at a time."
+    },
+    "explode": {
+      "eyebrow": "Exploded view",
+      "title": "Space to see how it fits.",
+      "body": "The parts separate along their connections. Their positions keep the complete bicycle easy to recognise.",
+      "note": "The frame is our reference point."
+    },
+    "frame": {
+      "eyebrow": "01 / Structure",
+      "title": "Triangles carry the load.",
+      "body": "The frame connects the wheels, steering, and rider. Its triangular structure resists changing shape under load.",
+      "note": "Seat tube · top tube · down tube"
+    },
+    "steering": {
+      "eyebrow": "02 / Direction",
+      "title": "A shared steering axis.",
+      "body": "The handlebars and fork rotate together through bearings in the head tube. The front wheel follows that rotation.",
+      "note": "The fork seats along the head-tube axis."
+    },
+    "wheels": {
+      "eyebrow": "03 / Rolling",
+      "title": "Light, round, and tensioned.",
+      "body": "Spokes connect each rim to its hub. The hubs fit between the frame and fork; the tyres meet the ground.",
+      "note": "Each wheel seats along its axle."
+    },
+    "drivetrain": {
+      "eyebrow": "04 / Transmission",
+      "title": "Your effort becomes rotation.",
+      "body": "Pedals turn the front chainring. The moving chain drives the smaller rear sprocket, which turns the rear wheel.",
+      "note": "Chain speed links the two sprockets."
+    },
+    "saddle": {
+      "eyebrow": "05 / Rider support",
+      "title": "Support in the right place.",
+      "body": "The seatpost slides into the frame’s seat tube. The saddle’s rails allow its position to be adjusted for the rider.",
+      "note": "The clamp holds the chosen height."
+    },
+    "ready": {
+      "eyebrow": "All together",
+      "title": "Connections make it work.",
+      "body": "Structure, steering, wheels, drivetrain, and saddle now form a working whole. Watch the connected motion.",
+      "note": "Next: leave the assembly stand."
+    },
+    "ride": {
+      "eyebrow": "In motion",
+      "title": "From parts to a ride.",
+      "body": "Pedalling drives the chain and rear wheel. Wheel rotation follows distance travelled as the camera tracks the bicycle.",
+      "note": "One moving system, built from five assemblies."
+    }
   }
 }

@@ -4,6 +4,8 @@
 
 Copy `assets/starter/` into the chosen project directory, excluding `node_modules/` and `dist/` if working from a development checkout. Then run:
 
+Use a supported Node.js version: 20.19+ or 22.12+ for the bundled Vite 7 setup.
+
 ```sh
 npm install
 npm run dev
@@ -17,11 +19,19 @@ The starter uses React 19, Three.js, React Three Fiber 9, TypeScript, and Vite. 
 
 The extension point is `src/topic/`:
 
-- `content.json`: presentation title, subtitle, and basic text keyed by step ID. A topic can add a simple component selection list.
-- `index.tsx`: exports a `Topic` with `content`, authored `steps`, and a `Scene` component. Code owns section IDs, camera shots, component states, and narrative logic.
+- `content.json`: presentation title, subtitle, basic text and speaker notes keyed by step ID, and an optional editable `outline`. A topic can add a simple component selection list.
+- `index.tsx`: exports a `Topic` with `content`, an authored `steps` catalog, and a `Scene` component. Code owns section IDs, camera shots, component states, and narrative logic.
 - Additional topic files: custom geometry and mechanism behaviour as needed.
 
 Each story step provides an ID, section, presenter label, camera position/target/world span, and a default world-space content anchor. Match every step ID to its wording in JSON. `span` is the visible horizontal width in world units; the camera rig converts it to zoom for the display size.
+
+The optional `outline` contains ordered chapters with `id`, `title`, and an ordered list of existing step IDs in `steps`. `story.ts` resolves that list against the authored catalog. Reorder or omit IDs to change the visit order/inclusion without editing React; empty chapters, unknown steps, and duplicate visits are rejected. Omit `outline` to use the catalog's original order. Every visit retains its authored state, so review learning and physical prerequisites after changing order.
+
+When the outline has multiple chapters, the starter provides a chapter selector and shows progress marks for the current chapter. Chapter grouping and the runtime mounting section are separate: related beats can share a scene, and one chapter can span several small scenes.
+
+`speakerNotes` is an optional text field for the presenter. It is kept out of the projected content panel. The starter stores notes but does not include a dedicated presenter-notes window.
+
+Set a step's optional `label` in its JSON text entry to edit the short navigation and caption wording. Its `title` controls the explanation heading; the authored step ID stays stable.
 
 Use `focusView` from `@core/presentation/framing` to compose an upright orthographic shot around the relevant detail while reserving space beside it for text. Camera focus, offset, and span stay in code. Use close-ups for individual explanations and wider views for relationships; the helper calculates composition, not the story's choice of subject.
 

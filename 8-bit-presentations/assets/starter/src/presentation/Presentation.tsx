@@ -1,16 +1,19 @@
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrthographicCamera, Vector3 } from 'three';
 import { PixelPass, type DebugWindow } from './PixelPass';
 import { Stage } from './Stage';
 import { spring, useSpringPose, type Pose } from './motion';
 import { TIMING, type StoryStep, type Topic } from './types';
+import { resolveStory } from './story';
 
 type Phase = 'idle' | 'move' | 'exit' | 'enter';
 type AmbientState = { time: number; weight: number };
 
 export function Presentation({ topic }: { topic: Topic }) {
-  const [index, setIndex] = useState(0);
+  const [position, setIndex] = useState(0);
+  const steps = useMemo(() => resolveStory(topic), [topic]);
+  const index = Math.min(position, steps.length - 1);
   const [phase, setPhase] = useState<Phase>('enter');
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -24,8 +27,9 @@ export function Presentation({ topic }: { topic: Topic }) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const busy = useRef(true);
   const [width, setWidth] = useState(1280);
-  const step = topic.steps[index];
+  const step = steps[index];
   const copy = topic.content.steps[step.id];
+  const stepLabel = copy?.label ?? step.label;
   const locked = phase !== 'idle';
 
   if (!copy) throw new Error(`Missing text for step "${step.id}" in the topic's content.json.`);
@@ -52,11 +56,11 @@ export function Presentation({ topic }: { topic: Topic }) {
   }, [reducedMotion, unlock]);
 
   const go = useCallback((next: number) => {
-    if (busy.current || next === index || next < 0 || next >= topic.steps.length) return;
+    if (busy.current || next === index || next < 0 || next >= steps.length) return;
     busy.current = true;
     clearTimeout(timer.current);
     if (reducedMotion) { setIndex(next); unlock(); return; }
-    if (topic.steps[next].section === step.section) {
+    if (steps[next].section === step.section) {
       setIndex(next);
       setPhase('move');
       timer.current = setTimeout(unlock, TIMING.move);
@@ -69,7 +73,7 @@ export function Presentation({ topic }: { topic: Topic }) {
         timer.current = setTimeout(unlock, TIMING.enter);
       }, TIMING.exit);
     }
-  }, [index, reducedMotion, step.section, topic.steps, unlock]);
+  }, [index, reducedMotion, step.section, steps, unlock]);
 
   const fullscreen = useCallback(() => {
     const action = document.fullscreenElement ? document.exitFullscreen() : frame.current?.requestFullscreen();
@@ -119,14 +123,17 @@ export function Presentation({ topic }: { topic: Topic }) {
 
     <header className="masthead">
       <a className="wordmark" href="#" onClick={event => { event.preventDefault(); go(0); }} aria-label="Return to the first step"><span className="pixel-mark">▦</span> FIELDNOTES<span className="edition"> / 8-BIT</span></a>
-      <span className="presentation-subtitle">{topic.content.subtitle}</span>
+      <span className="presentation-subtitle">{step.chapter?.title ?? topic.content.subtitle}</span>
       <div className="header-actions">
+        {topic.content.outline && topic.content.outline.length > 1 && <select className="chapter-select" aria-label="Chapter" value={step.chapter?.id} disabled={locked} onChange={event => go(steps.findIndex(item => item.chapter?.id === event.target.value))}>
+          {topic.content.outline.map(chapter => <option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}
+        </select>}
         <button onClick={() => setPaused(value => !value)} className="utility-button" aria-label={paused ? 'Resume animation' : 'Pause animation'} aria-pressed={paused}>{paused ? '▶' : 'Ⅱ'}</button>
         <button onClick={fullscreen} className="utility-button fullscreen-button" aria-label="Toggle fullscreen">⛶</button>
       </div>
     </header>
 
-    <div className="scene-caption"><span className="live-dot" />{step.label.toUpperCase()}<span className="caption-rule" /></div>
+    <div className="scene-caption"><span className="live-dot" />{stepLabel.toUpperCase()}<span className="caption-rule" /></div>
     <svg className="leader-layer" aria-hidden="true"><line ref={leader} /><circle ref={dot} r="3" /></svg>
     <article ref={panel} className={`content-panel ${phase === 'exit' || phase === 'enter' ? 'panel-hidden' : ''}`} aria-live="polite" aria-atomic="true">
       <p className="eyebrow">{copy.eyebrow}</p>
@@ -136,9 +143,9 @@ export function Presentation({ topic }: { topic: Topic }) {
     </article>
 
     <footer className="presenter-bar">
-      <div className="step-readout"><span className="step-number">{String(index + 1).padStart(2, '0')}</span><div><span className="step-label">{step.label}</span><span className="step-total">OF {String(topic.steps.length).padStart(2, '0')} STEPS</span></div></div>
-      <nav className="step-track" aria-label="Presentation steps">{topic.steps.map((item, i) => <button key={item.id} onClick={() => go(i)} disabled={locked} aria-label={`Go to ${item.label}`} aria-current={index === i ? 'step' : undefined}><span /></button>)}</nav>
-      <div className="navigation"><span className="key-hint">{locked ? 'TRANSITIONING' : 'USE ← →'}</span><button className="previous" onClick={() => go(index - 1)} disabled={locked || index === 0} aria-label="Previous step">←</button><button className="next" onClick={() => go(index + 1)} disabled={locked || index === topic.steps.length - 1} aria-label="Next step">Next <span>→</span></button></div>
+      <div className="step-readout"><span className="step-number">{String(index + 1).padStart(2, '0')}</span><div><span className="step-label">{stepLabel}</span><span className="step-total">OF {String(steps.length).padStart(2, '0')} STEPS</span></div></div>
+      <nav className="step-track" aria-label="Presentation steps">{steps.map((item, i) => !step.chapter || item.chapter?.id === step.chapter.id ? <button key={item.id} onClick={() => go(i)} disabled={locked} aria-label={`Go to ${topic.content.steps[item.id]?.label ?? item.label}`} aria-current={index === i ? 'step' : undefined}><span /></button> : null)}</nav>
+      <div className="navigation"><span className="key-hint">{locked ? 'TRANSITIONING' : 'USE ← →'}</span><button className="previous" onClick={() => go(index - 1)} disabled={locked || index === 0} aria-label="Previous step">←</button><button className="next" onClick={() => go(index + 1)} disabled={locked || index === steps.length - 1} aria-label="Next step">Next <span>→</span></button></div>
     </footer>
   </main>;
 }
