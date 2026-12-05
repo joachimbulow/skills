@@ -12,6 +12,9 @@ type AmbientState = { time: number; weight: number };
 
 export function Presentation({ topic }: { topic: Topic }) {
   const [position, setIndex] = useState(0);
+  const [requested, setRequested] = useState(0);
+  const destination = useRef(0);
+  const shown = useRef(0);
   const steps = useMemo(() => resolveStory(topic), [topic]);
   const index = Math.min(position, steps.length - 1);
   const [phase, setPhase] = useState<Phase>('enter');
@@ -25,12 +28,10 @@ export function Presentation({ topic }: { topic: Topic }) {
   const tracking = useRef(new Vector3());
   const ambient = useRef<AmbientState>({ time: 0, weight: 0 });
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const busy = useRef(true);
   const [width, setWidth] = useState(1280);
   const step = steps[index];
   const copy = topic.content.steps[step.id];
   const stepLabel = copy?.label ?? step.label;
-  const locked = phase !== 'idle';
 
   if (!copy) throw new Error(`Missing text for step "${step.id}" in the topic's content.json.`);
 
@@ -48,32 +49,34 @@ export function Presentation({ topic }: { topic: Topic }) {
     return () => query.removeEventListener('change', change);
   }, []);
 
-  const unlock = useCallback(() => { busy.current = false; setPhase('idle'); }, []);
+  const show = useCallback((next: number) => { shown.current = next; setIndex(next); }, []);
+  const settle = useCallback(() => setPhase('idle'), []);
   useEffect(() => {
-    if (reducedMotion) unlock();
-    else timer.current = setTimeout(unlock, TIMING.enter);
+    if (reducedMotion) { show(destination.current); settle(); }
+    else timer.current = setTimeout(settle, TIMING.enter);
     return () => clearTimeout(timer.current);
-  }, [reducedMotion, unlock]);
+  }, [reducedMotion, settle, show]);
 
   const go = useCallback((next: number) => {
-    if (busy.current || next === index || next < 0 || next >= steps.length) return;
-    busy.current = true;
+    if (next === destination.current || next < 0 || next >= steps.length) return;
+    destination.current = next;
+    setRequested(next);
     clearTimeout(timer.current);
-    if (reducedMotion) { setIndex(next); unlock(); return; }
-    if (steps[next].section === step.section) {
-      setIndex(next);
+    if (reducedMotion) { show(next); settle(); return; }
+    if (steps[next].section === steps[shown.current].section) {
+      show(next);
       setPhase('move');
-      timer.current = setTimeout(unlock, TIMING.move);
+      timer.current = setTimeout(settle, TIMING.move);
     } else {
       setPhase('exit');
       timer.current = setTimeout(() => {
         tracking.current.set(0, 0, 0);
-        setIndex(next);
+        show(next);
         setPhase('enter');
-        timer.current = setTimeout(unlock, TIMING.enter);
+        timer.current = setTimeout(settle, TIMING.enter);
       }, TIMING.exit);
     }
-  }, [index, reducedMotion, step.section, steps, unlock]);
+  }, [reducedMotion, steps, settle, show]);
 
   const fullscreen = useCallback(() => {
     const action = document.fullscreenElement ? document.exitFullscreen() : frame.current?.requestFullscreen();
@@ -85,14 +88,14 @@ export function Presentation({ topic }: { topic: Topic }) {
       const element = event.target as HTMLElement;
       if (element.matches('input, textarea, select') || element.isContentEditable || event.altKey || event.metaKey || event.ctrlKey) return;
       if (event.code === 'Space' && element.tagName === 'BUTTON') return;
-      if (['ArrowRight', 'PageDown', 'Space'].includes(event.code)) { event.preventDefault(); go(index + 1); }
-      if (['ArrowLeft', 'PageUp'].includes(event.code)) { event.preventDefault(); go(index - 1); }
+      if (['ArrowRight', 'PageDown', 'Space'].includes(event.code)) { event.preventDefault(); go(destination.current + 1); }
+      if (['ArrowLeft', 'PageUp'].includes(event.code)) { event.preventDefault(); go(destination.current - 1); }
       if (event.code === 'KeyF') fullscreen();
       if (event.code === 'KeyP') setPaused(value => !value);
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [fullscreen, go, index]);
+  }, [fullscreen, go]);
 
   return <main className="presentation" ref={frame} data-step={step.id} data-section={step.section} data-phase={phase}>
     <div className="scene-layer">
@@ -125,7 +128,7 @@ export function Presentation({ topic }: { topic: Topic }) {
       <a className="wordmark" href="#" onClick={event => { event.preventDefault(); go(0); }} aria-label="Return to the first step"><span className="pixel-mark">▦</span> FIELDNOTES<span className="edition"> / 8-BIT</span></a>
       <span className="presentation-subtitle">{step.chapter?.title ?? topic.content.subtitle}</span>
       <div className="header-actions">
-        {topic.content.outline && topic.content.outline.length > 1 && <select className="chapter-select" aria-label="Chapter" value={step.chapter?.id} disabled={locked} onChange={event => go(steps.findIndex(item => item.chapter?.id === event.target.value))}>
+        {topic.content.outline && topic.content.outline.length > 1 && <select className="chapter-select" aria-label="Chapter" value={steps[requested]?.chapter?.id} onChange={event => go(steps.findIndex(item => item.chapter?.id === event.target.value))}>
           {topic.content.outline.map(chapter => <option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}
         </select>}
         <button onClick={() => setPaused(value => !value)} className="utility-button" aria-label={paused ? 'Resume animation' : 'Pause animation'} aria-pressed={paused}>{paused ? '▶' : 'Ⅱ'}</button>
@@ -144,8 +147,8 @@ export function Presentation({ topic }: { topic: Topic }) {
 
     <footer className="presenter-bar">
       <div className="step-readout"><span className="step-number">{String(index + 1).padStart(2, '0')}</span><div><span className="step-label">{stepLabel}</span><span className="step-total">OF {String(steps.length).padStart(2, '0')} STEPS</span></div></div>
-      <nav className="step-track" aria-label="Presentation steps">{steps.map((item, i) => !step.chapter || item.chapter?.id === step.chapter.id ? <button key={item.id} onClick={() => go(i)} disabled={locked} aria-label={`Go to ${topic.content.steps[item.id]?.label ?? item.label}`} aria-current={index === i ? 'step' : undefined}><span /></button> : null)}</nav>
-      <div className="navigation"><span className="key-hint">{locked ? 'TRANSITIONING' : 'USE ← →'}</span><button className="previous" onClick={() => go(index - 1)} disabled={locked || index === 0} aria-label="Previous step">←</button><button className="next" onClick={() => go(index + 1)} disabled={locked || index === steps.length - 1} aria-label="Next step">Next <span>→</span></button></div>
+      <nav className="step-track" aria-label="Presentation steps">{steps.map((item, i) => !step.chapter || item.chapter?.id === step.chapter.id ? <button key={item.id} onClick={() => go(i)} aria-label={`Go to ${topic.content.steps[item.id]?.label ?? item.label}`} aria-current={requested === i ? 'step' : undefined}><span /></button> : null)}</nav>
+      <div className="navigation"><span className="key-hint">USE ← →</span><button className="previous" onClick={() => go(destination.current - 1)} disabled={requested === 0} aria-label="Previous step">←</button><button className="next" onClick={() => go(destination.current + 1)} disabled={requested === steps.length - 1} aria-label="Next step">Next <span>→</span></button></div>
     </footer>
   </main>;
 }

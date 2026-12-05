@@ -1,0 +1,78 @@
+{
+  "title": "Where does the cart live? · 8-bit architecture",
+  "subtitle": "SOFTWARE ARCHITECTURE / A CART'S JOURNEY",
+  "nodes": {
+    "client": "Alice's browser",
+    "balancer": "Load balancer",
+    "a": "Server A",
+    "b": "Server B",
+    "cache": "Cache",
+    "database": "Database",
+    "queue": "Job queue"
+  },
+  "badges": {
+    "client": "key: alice-42",
+    "balancer": "select a backend",
+    "server": "application instance",
+    "localCart": "local cart: 2 items",
+    "missing": "no local cart",
+    "stateless": "cart stored externally",
+    "cache": "cached read",
+    "cachedCart": "hit: 2 items",
+    "database": "durable cart",
+    "storedCart": "alice-42: 2 items",
+    "queue": "pending jobs",
+    "queued": "job enqueued",
+    "unused": "unused on this path"
+  },
+  "steps": {
+    "overview": {
+      "label": "The building blocks",
+      "eyebrow": "01 / Read the system",
+      "title": "Where does the cart live?",
+      "body": "A browser, a load balancer, two application servers, a cache, a database, and a job queue. Follow Alice's cart to see which part owns the state and which parts move the work.",
+      "note": "Shapes identify roles. Lines show communication links.",
+      "speakerNotes": "Establish the visual vocabulary. Position is logical topology, not geography or latency. All infrastructure remains present; the local-state path does not use the external stores."
+    },
+    "local-a": {
+      "label": "A cart on Server A",
+      "eyebrow": "02 / Instance-local state",
+      "title": "A knows Alice's cart.",
+      "body": "The load balancer sends Alice's request to Server A. A holds her two-item cart in its own memory and returns it to the browser.",
+      "note": "Amber traces a request. Teal traces the response.",
+      "speakerNotes": "The identity key stays with the request. The two gold blocks above A represent cart items, not request packets. Route selection is scripted."
+    },
+    "local-b": {
+      "label": "A different backend",
+      "eyebrow": "03 / State does not follow routing",
+      "title": "B cannot see A's memory.",
+      "body": "A later request reaches Server B with the same cart key. B has no local cart for Alice. Routing a request to another instance does not transfer A's memory.",
+      "note": "A still has 2 items. B reports no local cart.",
+      "speakerNotes": "This is not a failed server or a simulated algorithm. Sticky routing is an alternative with its own failure and scaling tradeoffs; it is not the design demonstrated next."
+    },
+    "database": {
+      "label": "Move the state out",
+      "eyebrow": "04 / A different design",
+      "title": "The database owns the cart.",
+      "body": "Now the durable cart is stored in a shared database under alice-42. Server B reads those two items. Either instance can serve the request without retaining Alice's cart locally.",
+      "note": "This shows the revised architecture, not a data migration.",
+      "speakerNotes": "Stateless application instances still depend on stateful infrastructure. The same authenticated cart identifier must reach either instance. Transactions and durability are not implemented by this drawing."
+    },
+    "cache": {
+      "label": "A cached read",
+      "eyebrow": "05 / Reuse a result",
+      "title": "A can read a cached copy.",
+      "body": "Server A requests Alice's cart from a shared cache that is already populated. The cache returns two items. On a miss, the application would read the database, which remains the source of truth.",
+      "note": "A cache hit is shown. Population and invalidation are omitted.",
+      "speakerNotes": "The cache is an accelerator, not the durable owner. Do not imply the cart stays correct without an invalidation or update policy. Eviction and stale reads deserve separate beats if they are in scope."
+    },
+    "queue": {
+      "label": "Hand off work",
+      "eyebrow": "06 / Work after the request",
+      "title": "Enqueued means pending.",
+      "body": "After a checkout write to the database, Server B adds a follow-up job to the queue and returns an acknowledgement. A worker can process the job later; accepting it does not mean the work is finished.",
+      "note": "Message tiles represent pending jobs. No worker is shown.",
+      "speakerNotes": "The route illustrates a database call followed by enqueueing. It does not guarantee atomicity between them, delivery semantics, or exactly-once processing. No cache read is involved in this beat."
+    }
+  }
+}

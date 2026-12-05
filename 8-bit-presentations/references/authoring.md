@@ -111,7 +111,7 @@ Before building, check:
 - Each chapter's takeaway is supported by its beats and fits its depth and time budget.
 - Each beat has a clear learning point and an appropriate visible change or deliberate hold.
 - Objects keep their meaning across scenes; metaphors do not imply false mechanisms or guarantees.
-- The relevant detail can be framed clearly, with upcoming objects absent during individual explanations.
+- The relevant detail can be framed clearly while preserving the subject's components and relationships; additions or removals have a story reason.
 - Version-specific claims and worked examples have an appropriate source and declared assumptions.
 
 Build a representative scene first, refine visual detail and motion with the user, then extend the accepted patterns. Long stories should use small active scene sections, shared visual components, and chapter navigation rather than one permanent model of the entire world.

@@ -15,7 +15,7 @@ async function snapshot(page: Page) {
 }
 
 test.use({ video: { mode: 'on', size: { width: 1280, height: 800 } } });
-test('the whole story works, locks repeated input, and restores earlier steps', async ({ page }) => {
+test('the whole story works and restores earlier steps', async ({ page }) => {
   const parts = ['frame', 'steering', 'wheels', 'drivetrain', 'saddle'];
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -25,9 +25,7 @@ test('the whole story works, locks repeated input, and restores earlier steps', 
   expect((await snapshot(page)).parts).toEqual(parts);
   await page.screenshot({ path: 'test-results/bicycle-overview.png' });
   await page.getByRole('button', { name: 'Next step', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Next step', exact: true })).toBeDisabled();
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('button', { name: 'Next step', exact: true })).toBeEnabled();
   await settled(page);
   await expect(page.locator('main')).toHaveAttribute('data-step', 'explode');
   expect((await snapshot(page)).parts).toEqual(parts);
@@ -52,6 +50,35 @@ test('the whole story works, locks repeated input, and restores earlier steps', 
   expect((await snapshot(page)).sections).toEqual(['section:assembly']);
   await expect(page.locator('main')).toHaveAttribute('data-step', 'ready');
   expect(errors).toEqual([]);
+});
+
+test('navigation interrupts entrances, camera moves, and section changes', async ({ page }) => {
+  await page.goto('/?debug');
+  await page.waitForFunction(() => Boolean((window as any).__presentation?.render));
+  await page.getByRole('button', { name: 'Next step', exact: true }).click();
+  await page.evaluate(() => {
+    for (let i = 0; i < 2; i++) document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight', bubbles: true }));
+  });
+  await expect(page.locator('main')).toHaveAttribute('data-step', 'steering');
+  await settled(page);
+
+  await page.getByRole('button', { name: 'Go to On the road', exact: true }).click();
+  await expect(page.locator('main')).toHaveAttribute('data-phase', 'exit');
+  await page.getByRole('button', { name: 'Previous step', exact: true }).click();
+  await expect(page.locator('main')).toHaveAttribute('data-step', 'ready');
+  await settled(page);
+  expect((await snapshot(page)).sections).toEqual(['section:assembly']);
+
+  await page.getByRole('button', { name: 'Go to On the road', exact: true }).click();
+  await expect(page.locator('main')).toHaveAttribute('data-step', 'ride');
+  await expect(page.locator('main')).toHaveAttribute('data-phase', 'enter');
+  await page.keyboard.press('ArrowLeft');
+  await settled(page);
+  await expect(page.locator('main')).toHaveAttribute('data-step', 'ready');
+  expect((await snapshot(page)).sections).toEqual(['section:assembly']);
+  await page.waitForTimeout(500);
+  await expect(page.locator('main')).toHaveAttribute('data-step', 'ready');
+  await expect(page.locator('main')).toHaveAttribute('data-phase', 'idle');
 });
 
 test('upcoming parts stay unmounted when skipping explanations and going backward', async ({ page }) => {

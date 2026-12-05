@@ -21,7 +21,7 @@ Create a storyboard of chapters → scenes → beats. Each beat names its learni
 
 Show the storyboard and a small representative sequence for correction before extensive modelling. Resolve consequential choices about scope, depth, and representations while changes are cheap. Existing authorization to build remains valid; do not add ceremonial approvals or repeat decisions the user has already made. Keep the brief and storyboard current as the story changes.
 
-Default to landscape 16:9, an orthographic camera, and presenter-controlled navigation. A step runs its authored transition, then holds while the presenter speaks. Mechanisms and restrained ambient animation can continue during that hold. Keep transitions short and briefly lock navigation while they run; discard repeated input instead of queuing it.
+Default to landscape 16:9, an orthographic camera, and presenter-controlled navigation. A step runs its authored transition, then holds while the presenter speaks. Mechanisms and restrained ambient animation can continue during that hold. Keep navigation responsive during animation: new input retargets the transition to the latest requested step and cancels stale timers rather than building a playback queue.
 
 After the story is coherent, build a representative scene to establish visual detail, teaching motion, framing, and transitions, then extend it chapter by chapter. Reuse explanatory operations such as reveal, flow, compare, meter, compose, and handshake when their existing implementations fit. New models and bespoke behaviour still require code; a list of operation names is not an implemented component library.
 
@@ -31,13 +31,15 @@ For project setup and the starter's extension points, read [references/setup.md]
 
 For a worked planning example spanning Bitcoin, Ethereum, rollups, stablecoins, payments, and agent identity, read [references/blockchain-story.md](references/blockchain-story.md). It illustrates the method, not a prescribed syllabus or an already built blockchain presentation.
 
+For software architecture, consider a stable isometric miniature with recognisable services, clients, caches, databases, and queues, connected by explicit routes and readable state labels. Read [references/software-architecture.md](references/software-architecture.md) for the supplied visual inspiration, the building-block identity, and a working request/state example. Use this when spatial relationships and flows help teach the architecture; preserve the user's requested format for ordinary architecture prose or diagrams.
+
 ## Keep the scene alive
 
 Maintain one Canvas and a persistent stage: background, lighting, and shared surroundings. Keep spatial relationships consistent within a section so camera pans, orbits, and zooms reveal an understandable place.
 
-Author framing around the point being explained. Use wider views to establish the whole or compare relationships, then pan and zoom into the relevant part, joint, internal structure, or flow. Make that detail large enough to inspect while keeping only the context needed to understand it. Do not reuse a whole-object shot for every explanation; return to a wider view when the story needs it.
+Author camera flights around the story's focal item. Move through 3D space with a deliberate pan, orbit, rise, or zoom to the angle that best exposes the relevant faces, joint, layers, or flow; highlight the active items so the destination is clear. Use wider views to establish the whole or compare relationships, then approach useful detail while preserving spatial context. Keep the architecture readable by default, and return to its wider map when a detail shot would obscure the relationship being taught. Camera movement should reveal information or guide attention, not run an unrelated tour.
 
-For individual explanations, show the active part and already assembled context that helps explain it. Keep upcoming, unattached parts off the stage until their turn; unmount them rather than parking them nearby. A whole-object or exploded overview can deliberately show the relevant parts together to explain their relationships.
+Keep the subject's components present by default across steps, especially the nodes and connections of a software architecture. Focus with emphasis, camera zoom, or an exploded view that preserves relationships. Add or remove components when the story teaches an actual topology change, an assembly explicitly introduces new parts, or the presentation changes subjects; do not routinely spawn and remove objects just to focus attention.
 
 When a section finishes, elastically jump its content out, unmount it, then jump the next section's content in. Keep the stage alive throughout. Allow cartoon squash, stretch, overshoot, and rotation during these transitions. This is a visible change of subject and a lifecycle boundary for performance.
 
@@ -57,7 +59,7 @@ Render content panels in HTML at full screen resolution. Anchor them beside the 
 
 ## Verify the presentation
 
-Before building, define observable success criteria for both teaching and runtime behaviour. Audit the storyboard for unmet prerequisites, overloaded beats, inconsistent representations, misleading metaphors, and missing teaching changes. Verify technical claims against appropriate sources, especially protocol/version-specific details. Check the whole story in a browser, including forward/backward navigation, input during transitions, final working motion, and floating text at the intended display sizes. Verify that upcoming parts stay absent during focused explanations, including after skipping steps or going backward. Watch transitions in motion; still screenshots cannot verify timing or weight.
+Before building, define observable success criteria for both teaching and runtime behaviour. Audit the storyboard for unmet prerequisites, overloaded beats, inconsistent representations, misleading metaphors, and missing teaching changes. Verify technical claims against appropriate sources, especially protocol/version-specific details. Check the whole story in a browser, including forward/backward navigation, input during transitions, final working motion, and floating text at the intended display sizes. Verify that components and connections persist across focus changes, and that any story-specific additions or removals restore correctly after skipping steps or going backward. Watch transitions in motion; still screenshots cannot verify timing or weight.
 
 Measure the active scene and repeat section changes. Unmount inactive topic groups; opacity and `visible={false}` do not release their resources. Use instancing for repeated detail, cap pixel-buffer resolution, and update animation through refs in `useFrame`. Explicitly dispose resources the topic creates outside declarative R3F ownership.
 
@@ -68,4 +70,5 @@ Check reduced motion: explanations and navigation must remain available while sp
 - [assets/starter](assets/starter) is a runnable, topic-independent presentation with a small shaft-and-gear example.
 - [examples/bicycle/topic](examples/bicycle/topic) contains the bicycle story, selected parts, and geometry; copy it over a starter's `src/topic` to try that case.
 - [references/bicycle.md](references/bicycle.md) explains what the example demonstrates and its mechanical approximations.
+- [examples/software-architecture/topic](examples/software-architecture/topic) contains a six-beat architecture example and a consistent family of detailed client, router, server, cache, database, and queue parts; copy it over a starter's `src/topic` to try it.
 - [assets/starter/src/parts](assets/starter/src/parts) contains rods between points, instanced gear teeth, and an animated external-tangent belt/chain loop. Use these when appropriate; add new components only when the topic needs them.

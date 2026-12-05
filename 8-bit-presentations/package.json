@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --config examples/bicycle/vite.config.ts",
     "dev:starter": "vite --config assets/starter/vite.config.ts --host 127.0.0.1",
-    "build": "tsc --noEmit -p tsconfig.json && vite build --config examples/bicycle/vite.config.ts && npm run build --workspace assets/starter",
+    "dev:architecture": "vite --config examples/software-architecture/vite.config.ts --host 127.0.0.1",
+    "build": "tsc --noEmit -p tsconfig.json && vite build --config examples/bicycle/vite.config.ts && vite build --config examples/software-architecture/vite.config.ts && npm run build --workspace assets/starter",
     "test": "playwright test",
     "preview": "vite preview --config examples/bicycle/vite.config.ts"
   },

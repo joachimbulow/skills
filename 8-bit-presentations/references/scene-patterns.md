@@ -4,9 +4,9 @@
 
 Keep one renderer and stage. Give the currently presented subject a named section root. Retain assembled or related pieces when they provide context; remove a whole section when the story leaves it. Hidden chapters still occupy memory, so use mounting boundaries rather than opacity to control lifetime.
 
-Within a section, distinguish a deliberate overview from an individual explanation. A whole-object or exploded overview may show the selected parts together. During a focused step, mount the current part and already assembled context, and leave upcoming parts unmounted. Introduce each part when its explanation begins instead of leaving a collection of waiting pieces around the stage. Derive this visibility from the current story step so direct jumps and backward navigation restore the same clear composition.
+Within a section, retain the subject's components and relationships by default. Establish the whole, then use emphasis, zoom, or an exploded view to focus on a detail. For software architecture, keep nodes and connectors mounted and preserve enough framing to read the topology; an inactive service can remain visible with an explicit inactive state. Reserve component additions and removals for meaningful changes to the system or an assembly story that explicitly introduces parts. Derive those changes from the selected step so direct jumps and backward navigation restore the same composition.
 
-Mount the next section after the outgoing section has exited. The starter uses a 480 ms exit, 1,050 ms entrance, and a 1,200 ms within-section transition. These are reference timings, not requirements for every topic. Tune the motion, then keep the navigation lock long enough for it to settle.
+Mount the next section after the outgoing section has exited. The starter uses a 480 ms exit, 1,050 ms entrance, and a 1,200 ms within-section transition. These are reference timings, not requirements for every topic. Keep controls available during them: a new request retargets the springs or replaces the pending section destination, cancelling the previous timer. Reversing to the current section cancels its exit.
 
 Keep reusable geometry in small topic components. Use instancing for repeated spokes, teeth, links, particles, or tiles. A repeating environment should move/recycle a fixed pool of objects rather than allocate endlessly.
 
@@ -40,6 +40,8 @@ Use orthographic views by default for exploded objects and comparisons. Define a
 
 Choose the framing from the step's learning point. Establish the whole in an overview, then make a part or connection the subject of a close-up. Pan toward that subject as the view tightens. Use a wider shot only when the explanation needs a comparison, movement across the system, or surrounding context. For a repeated assembly such as wheels, one representative component can explain its detail more clearly than a distant view of all of them.
 
+Choose a destination angle for what it reveals: rise above a cache to expose its memory plates and chip, fly around a database to separate its tiers, or lower toward a queue to read its channel and message ordering. Combine position, target, and zoom changes into a purposeful flight; highlight the focal items and active connections. Keep node positions stable and enough of the architecture in view to orient the reader. Reduced motion jumps to the same informative destination without the flight.
+
 `focusView(focus, offset, span)` in `framing.ts` builds an upright orthographic shot from a meaningful world-space point, a viewing direction/distance, and the desired visible width. It reserves space for the right-hand panel by placing the focal point at 32% of the frame width by default. Its pan scales with the shot's span, keeping close-ups from being pushed offscreen by a fixed world-space offset. Keep the offset's horizontal component nonzero for an upright shot. Adjust the framing for the actual geometry and content instead of treating this helper as automatic shot selection.
 
 Choose enough zoom for bearing surfaces, spokes, teeth, rails, layers, or other relevant detail to be recognisable. Crop unrelated context when helpful, and retain the attachment point or neighbouring part that makes the explanation understandable. Review each settled shot and its transition; large camera moves must still leave the important insertion or connection visible.
@@ -66,7 +68,7 @@ Maintain enough room for the model and panel in every authored shot. If clamping
 
 ## Resource and behaviour checks
 
-Visit every step and return to earlier steps. Try repeated navigation input during a finite transition and verify that it does not queue. Check that pausing ambient animation does not prevent navigation.
+Visit every step and return to earlier steps. Try repeated navigation input during entrances, camera moves, and section exits: each tap should update the requested destination, the latest request should settle correctly, and no stale transition should replay afterward. Check that pausing ambient animation does not prevent navigation.
 
 Repeat section swaps and compare renderer geometry/texture counts. R3F disposes declaratively owned children on unmount; explicitly dispose manually constructed geometries, textures, materials, and render targets where appropriate. Check the actual ownership before adding disposal to shared resources.
 

@@ -44,13 +44,13 @@ Use `@core/parts/...` and `@core/presentation/...` to import shared code from to
 
 ## Runtime responsibilities
 
-`Presentation.tsx` owns navigation, finite transition locks, mounting the active section, and full-resolution HTML. `motion.ts` supplies spring interpolation and staged attachment motion. `PixelPass.tsx` renders the 3D scene into a small buffer and applies ordered dithering. `Stage.tsx` keeps the shared surroundings alive. `styles.css` styles the HTML layer.
+`Presentation.tsx` owns interruptible navigation, mounting the active section, and full-resolution HTML. `motion.ts` supplies spring interpolation and staged attachment motion. `PixelPass.tsx` renders the 3D scene into a small buffer and applies ordered dithering. `Stage.tsx` keeps the shared surroundings alive. `styles.css` styles the HTML layer.
 
 The presentation's ambient rig adds restrained shared sway and camera drift during held steps. Its amplitudes and rhythms live in `Presentation.tsx`; text and basic component selection remain in JSON. Pausing animation freezes the ambient clock, and reduced motion resets its offsets.
 
 Within the same section, changing steps preserves the topic instance and moves it toward its authored state. At a section boundary, the outgoing instance exits and unmounts before the incoming instance mounts. Going back restores the earlier authored state; it does not replay a history of incremental mutations.
 
-Controls: Right/Space/Page Down advance, Left/Page Up go back, F toggles fullscreen, P pauses ongoing animation. Progress marks allow direct step selection. Navigation locks apply only to finite transitions.
+Controls: Right/Space/Page Down advance, Left/Page Up go back, F toggles fullscreen, P pauses ongoing animation. Progress marks allow direct step selection. Controls remain available during transitions; each new request replaces the pending destination. Only the first/last-step boundaries disable Previous/Next.
 
 ## Work in this skill repository
 
@@ -60,10 +60,13 @@ From the skill root:
 npm install
 npm run dev          # bicycle, default Vite port
 npm run dev:starter  # topic-independent starter
-npm run build        # type-check and build both
-npm test             # browser checks for both
+npm run dev:architecture # software architecture building blocks
+npm run build        # type-check and build all three
+npm test             # browser checks for all three
 ```
 
 The bicycle's Vite config reuses the starter and replaces `@topic` with `examples/bicycle/topic`. It adds no bicycle logic to the presentation engine.
+
+The software architecture example uses the same mechanism with `examples/software-architecture/topic`. Its geometry and projected HTML node labels stay inside that topic; see [software-architecture.md](software-architecture.md) for the visual reference and edit map.
 
 Browser checks use installed Chromium where available. Set `PRESENTATION_CHROMIUM_PATH` for a custom browser, or install Playwright Chromium with `npx playwright install chromium`. Add `?debug` to a development URL to expose read-only scene/resource statistics as `window.__presentation`; these are not shown in the presentation UI.
